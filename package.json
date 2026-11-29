@@ -22,6 +22,9 @@
     },
     "vite-node": {
       "vite": "7.3.6"
+    },
+    "oxfmt": {
+      "tinypool": "2.1.2"
     }
   },
   "dependencies": {

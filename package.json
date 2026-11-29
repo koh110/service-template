@@ -25,6 +25,9 @@
     },
     "oxfmt": {
       "tinypool": "2.1.2"
+    },
+    "openapi-typescript": {
+      "@redocly/openapi-core": "1.34.20"
     }
   },
   "dependencies": {

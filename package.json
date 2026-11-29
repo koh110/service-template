@@ -29,5 +29,8 @@
   },
   "dependencies": {
     "vite-plus": "^0.2.9"
+  },
+  "devDependencies": {
+    "happy-dom": "^21.0.4"
   }
 }

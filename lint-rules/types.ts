@@ -9,7 +9,7 @@
  * oxlint のバージョンが上がって内部の型定義が変わった場合にも(export が修正されない限り)
  * 追従できる。
  */
-import type { RuleTester } from 'oxlint/plugins-dev'
+import type { RuleTester } from 'vite-plus/lint/plugins-dev'
 
 /** `RuleTester.run` の第2引数から復元した Rule 型(`create` 形式のみ)。 */
 type RunRule = Parameters<RuleTester['run']>[1]

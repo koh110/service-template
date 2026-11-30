@@ -3,7 +3,7 @@
  * RuleTester.run は失敗時に throw するため、最後まで到達すれば全テスト成功。
  * 実行: `npm run test-lint-rules`(CI: ci-lint-rules.yml)
  */
-import { RuleTester } from 'oxlint/plugins-dev'
+import { RuleTester } from 'vite-plus/lint/plugins-dev'
 import { requireValidatorReturnTypeRule } from './rules/require-validator-return-type.ts'
 import { requireHttpExceptionResRule } from './rules/require-httpexception-res.ts'
 import { requireValidatorForParamQueryRule } from './rules/require-validator-for-param-query.ts'

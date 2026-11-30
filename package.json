@@ -18,10 +18,10 @@
   "overrides": {
     "vite": "npm:@voidzero-dev/vite-plus-core@^0.2.9",
     "@react-router/dev": {
-      "vite": "npm:vite@^8.2.2"
+      "vite": "npm:vite@8.2.4"
     },
     "vite-node": {
-      "vite": "7.3.6"
+      "vite": "7.3.7"
     },
     "oxfmt": {
       "tinypool": "2.1.2"

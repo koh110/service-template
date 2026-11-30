@@ -30,6 +30,6 @@
     "@vitejs/plugin-react": "^6.0.5",
     "happy-dom": "^21.0.4",
     "typescript": "^6.0.3",
-    "vite-cli": "npm:vite@^8.2.2"
+    "vite-cli": "npm:vite@~8.2.4"
   }
 }

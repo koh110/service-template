@@ -25,6 +25,7 @@ env:
 jobs:
   test:
     runs-on: ubuntu-latest
+    permissions: {}
     strategy:
       matrix:
         node-version: [24.x]
@@ -37,7 +38,7 @@ jobs:
         with:
           node-version: ${{ matrix.node-version }}
       - run: npm ci
-      - run: npm run lint -w ${{ env.WORKSPACE_NAME }}
+      - run: npm run lint -w "$WORKSPACE_NAME"
       - run: npm run build -w shared
-      - run: npm run build -w ${{ env.WORKSPACE_NAME }}
-      - run: npm run test -w ${{ env.WORKSPACE_NAME }}
+      - run: npm run build -w "$WORKSPACE_NAME"
+      - run: npm run test -w "$WORKSPACE_NAME"

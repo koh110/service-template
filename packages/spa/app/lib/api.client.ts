@@ -2,7 +2,6 @@ import type * as schema from 'shared/src/schema'
 import { client as baseClient, type HttpMethod } from 'shared/src/api-client'
 
 export type { APIResult } from 'shared/src/api-client'
-export { extractErrorMessage } from 'shared/src/api-client'
 
 type RequiredKeys<T> = {
   [K in keyof T]-?: Record<never, never> extends Pick<T, K> ? never : K

@@ -1,3 +1,3 @@
 export { Button } from './Button'
 export { Heading } from './Heading'
-export { ButtonLink, Link } from './Link'
+export { Link } from './Link'

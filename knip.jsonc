@@ -13,8 +13,43 @@
     // vp(vite-plus) CLI を提供するパッケージ(scripts から呼ぶ)
     "vite-cli"
   ],
+  // 同一ファイル内で使われている export(内部ヘルパー)は unused 報告しない
+  "ignoreExportsUsedInFile": true,
   "ignoreIssues": {
     // lint-rules の型は規約文書として外部へ公開している型定義
-    "lint-rules/**": ["exports", "types"]
+    "lint-rules/**": ["exports", "types"],
+    // extractErrorMessage はエラー表示の単一入口として client 向けに公開しているヘルパー
+    "packages/client/src/app/_lib/api.ts": ["exports"]
+  },
+  // ignoreUnresolved は specifier 文字列への一致(regex可)で評価される(knip util/regex.js)。
+  // vitest の path.resolve 指定(setup/globalSetup)と React Router の virtual module 用
+  "ignoreUnresolved": [
+    "/test/(setup|globalSetup)\\.ts",
+    "\\+types/"
+  ],
+  "workspaces": {
+    "packages/shared": {
+      // exports map が 4 subpath を公開しており knip は entry を自動検出する（実測: 明示 entry は redundant hint）
+      "ignoreDependencies": [
+        // src/generated の prisma generated client が実行時に要求する基盤
+        "@prisma/client"
+      ]
+    },
+    "packages/api": {
+      // vitest の globalSetup/setupFiles は path.resolve 指定で import graph に現れない
+      "entry": ["src/index.ts", "test/**/*.ts"]
+    },
+    "packages/client": {
+      // Next.js の route ファイル(page/layout/route/actions)が entry
+      "entry": [
+        "src/app/**/*.tsx",
+        "src/app/**/actions.ts",
+        "src/app/**/route.ts"
+      ]
+    },
+    "packages/spa": {
+      // React Router の routes が entry(root は knip のフレームワーク検出に委ねる)
+      "entry": ["app/routes/**/*.tsx"]
+    }
   }
 }

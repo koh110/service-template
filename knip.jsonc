@@ -29,7 +29,9 @@
   ],
   "workspaces": {
     "packages/shared": {
-      // exports map が 4 subpath を公開しており knip は entry を自動検出する（実測: 明示 entry は redundant hint）
+      // exports map が dist を指すため、build 前（CI の knip job）では entry が自動検出されない。
+      // dist 非依存で resolve できるよう src entry を明示する（local では redundant hint が出るが exit 0）
+      "entry": ["src/index.ts", "src/api-client.ts", "src/prisma.ts", "src/schema.ts"],
       "ignoreDependencies": [
         // src/generated の prisma generated client が実行時に要求する基盤
         "@prisma/client"

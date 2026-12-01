@@ -46,3 +46,12 @@ docker run --rm -v "$PWD:/src:ro" --workdir /src hadolint/hadolint:v2.15.1-alpin
 docker run --rm -v "$PWD:/repo" ghcr.io/gitleaks/gitleaks:v8.30.1 detect --source /repo --no-banner
 python3 -m venv .venv-zizmor && .venv-zizmor/bin/pip install zizmor==1.33.1 && .venv-zizmor/bin/zizmor .github/workflows
 ```
+
+## 解消経過と追加実測（fix/static-analysis-findings / PR #87）
+
+- knip: unused exports/files → 実欠陥の削除で解消。`@prisma/client` は generated client の実行時要求として ignoreDependencies で認容（理由コメント付き）
+- zizmor excessive-permissions → 全 job の `permissions: {}` + job 単位宣言で解消。unpinned-images → digest pin で解消（postgres digest は実 pull + pg_isready で有効性確認）
+- hadolint DL3059/DL3066 → RUN 層統合と `USER 1000:1000` で解消（4 Dockerfile findings 0 件を実測）
+- actionlint → shell quoting 修正後 findings 0 件を実測
+- knip entry 自動検出の実測依存: exports map が dist を指す場合、entry の自動検出は build 成果物の存在が前提。CI の knip job は build 前に走るため自動検出できず、packages/shared の src ファイルが unused files と誤検出される。src の明示 `entry` を維持すること（dist 有り local では redundant hint が出るが exit 0）
+- zizmor の CI scan scope 実測: `.github/workflows` のみ。`.github` 全体（dependabot.yml 等）をスキャンした時の dependabot-cooldown 系 findings は CI の gate 対象外

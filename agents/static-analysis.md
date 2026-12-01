@@ -28,6 +28,7 @@ issue #39(Policy as Code への移行)の部分実装として、静的解析ツ
 - GH Actions は既存 culture に従い commit SHA + コメントで pin する
 - 外部ツール(docker image / pip / npx)も version を固定する
 - 新規導入時は `.npmrc` の `min-release-age` 制約に従い、リリース日を確認してから選ぶ(実測: knip 6.49.0 は publish 後 7 日未満で採用不可 → 6.48.0)
+- knip 6.48 の config 仕様(実測): `include`/`exclude` は file ではなく issue type の指定。issue 抑制は `ignoreIssues` を「file pattern: [issueType]」形で書く。`ignoreExports` は存在しない。workspace 単位で認容される key は `entry`/`paths`/`ignore*` 等に限られ `include` は不可
 
 ## suppression の規則
 

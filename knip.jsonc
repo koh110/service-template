@@ -23,15 +23,12 @@
   },
   // ignoreUnresolved は specifier 文字列への一致(regex可)で評価される(knip util/regex.js)。
   // vitest の path.resolve 指定(setup/globalSetup)と React Router の virtual module 用
-  "ignoreUnresolved": [
-    "/test/(setup|globalSetup)\\.ts",
-    "\\+types/"
-  ],
+  "ignoreUnresolved": ["/test/(setup|globalSetup)\\.ts", "\\+types/"],
   "workspaces": {
     "packages/shared": {
       // exports map が dist を指すため、build 前（CI の knip job）では entry が自動検出されない。
       // dist 非依存で resolve できるよう src entry を明示する（local では redundant hint が出るが exit 0）
-      "entry": ["src/index.ts", "src/api-client.ts", "src/prisma.ts", "src/schema.ts"],
+      "entry": ["src/index.ts", "src/api-client.ts", "src/db.ts", "src/prisma.ts", "src/schema.ts"],
       "ignoreDependencies": [
         // src/generated の prisma generated client が実行時に要求する基盤
         "@prisma/client"
@@ -43,11 +40,7 @@
     },
     "packages/client": {
       // Next.js の route ファイル(page/layout/route/actions)が entry
-      "entry": [
-        "src/app/**/*.tsx",
-        "src/app/**/actions.ts",
-        "src/app/**/route.ts"
-      ]
+      "entry": ["src/app/**/*.tsx", "src/app/**/actions.ts", "src/app/**/route.ts"]
     },
     "packages/spa": {
       // React Router の routes が entry(root は knip のフレームワーク検出に委ねる)

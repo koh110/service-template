@@ -1,7 +1,7 @@
 {
+  "name": "api",
   "private": true,
   "type": "module",
-  "name": "api",
   "scripts": {
     "build": "tsc --build tsconfig.json",
     "predev": "npm run build",
@@ -17,7 +17,6 @@
   },
   "dependencies": {
     "@hono/node-server": "^2.1.6",
-    "@prisma/adapter-pg": "^7.9.1",
     "hono": "^4.13.16",
     "zod": "^4.4.3"
   },

@@ -108,3 +108,7 @@
   2. npm run build -w task
 - タスクを追加する場合は `src/tasks/` に実装を置き、`src/index.ts` の switch から `await import()` で遅延読み込みする(あるタスクの実行に他タスク用の env を要求しないようにするため)
 - 1タスク = 1ディレクトリとし、`index`(統合)/`db`(永続化)/`lib`(純粋関数)/通知 に分解する。タスク別 config は部品ローダーを合成する `loadXxxConfig()` で組み立てる
+
+## Static Analysis Guidelines
+
+- 静的解析(actionlint / zizmor / knip / shellcheck / hadolint / gitleaks)を追加・変更するとき、抑制の追加や error 化を行うときは `agents/static-analysis.md` を読む(warn/error フェーズの定義、バージョン pin、suppression 規則)

@@ -1,0 +1,20 @@
+{
+  // knip 抑制はフレームワーク/ランタイム由来の誤検知のみ。理由コメント必須。追加時はreview対象。
+  "$schema": "https://unpkg.com/knip@6/schema.json",
+  "ignore": [
+    // nginx に差し込む実行時JS(JS import -graph では到達しない)
+    "middleware/nginx/**"
+  ],
+  "ignoreDependencies": [
+    // .tsp ファイルが tsp コンパイラ経由で読む型スペックライブラリ(JS import -graph には現れない)
+    "@typespec/*",
+    // vite.config の vitest environment 指定から使われる
+    "happy-dom",
+    // vp(vite-plus) CLI を提供するパッケージ(scripts から呼ぶ)
+    "vite-cli"
+  ],
+  "ignoreIssues": {
+    // lint-rules の型は規約文書として外部へ公開している型定義
+    "lint-rules/**": ["exports", "types"]
+  }
+}

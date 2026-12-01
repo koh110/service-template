@@ -9,6 +9,7 @@
     "lint": "npm run lint --workspaces --if-present",
     "format": "npm run format --workspaces --if-present",
     "test": "npm run test --workspaces --if-present",
+    "static-analysis:knip": "npx knip@6.48.0",
     "predev:client": "npm run build -w shared",
     "dev:client": "npm run dev -w client",
     "predev:api": "npm run build -w shared",

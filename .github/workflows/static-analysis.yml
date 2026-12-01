@@ -1,0 +1,81 @@
+name: Static analysis
+
+# warn フェーズ: 各 job は continue-on-error。運用方針と suppression 規則は agents/static-analysis.md
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  actionlint:
+    name: actionlint (warn)
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - name: actionlint
+        uses: docker://rhysd/actionlint:1.7.12
+
+  zizmor:
+    name: zizmor (warn)
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    timeout-minutes: 10
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - name: Install zizmor
+        run: python3 -m venv "$RUNNER_TEMP/zizmor-venv" && "$RUNNER_TEMP/zizmor-venv/bin/pip" install zizmor==1.33.1
+      - name: zizmor
+        run: export PATH="$RUNNER_TEMP/zizmor-venv/bin:$PATH" && zizmor .github/workflows
+
+  knip:
+    name: knip (warn)
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - name: Use Node.js
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 24.x
+      - run: npm ci
+      - run: npx knip@6.48.0
+
+  shellcheck:
+    name: shellcheck (warn)
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - name: shellcheck
+        run: git ls-files -z '*.sh' | xargs -0 docker run --rm -v "$PWD:/src:ro" --workdir /src koalaman/shellcheck:v0.11.0
+
+  hadolint:
+    name: hadolint (warn)
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - name: hadolint
+        run: git ls-files -z '*Dockerfile*' | xargs -0 docker run --rm -v "$PWD:/src:ro" --workdir /src hadolint/hadolint:v2.15.1-alpine hadolint
+
+  gitleaks:
+    name: gitleaks (warn)
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - name: gitleaks
+        uses: docker://ghcr.io/gitleaks/gitleaks:v8.30.1
+        with:
+          args: detect --source /github/workspace --no-banner -v

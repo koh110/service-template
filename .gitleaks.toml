@@ -1,0 +1,5 @@
+title = "service-template gitleaks config"
+
+# allowlist 追加方針: 生成物・fixture サンプルのみ。追加する場合は [allowlist] セクションを新設し、
+# paths / regexes のいずれかと理由コメントを必ずセットにすること(gitleaks は空 allowlist を拒否する)。
+# 実測(2026-12): 検出 0 件。当面 allowlist なし。

@@ -2,8 +2,7 @@ import { execFile } from 'node:child_process'
 import { createRequire } from 'node:module'
 import path from 'node:path'
 import { promisify } from 'node:util'
-import { PrismaPg } from '@prisma/adapter-pg'
-import { PrismaClient } from 'shared/src/prisma'
+import { createDb } from 'shared/src/db'
 import type { TestProject } from 'vite-plus/test/node'
 import { getTestDbName, getTestDbParameters } from './util.js'
 
@@ -24,13 +23,11 @@ export async function setup({ config }: TestProject) {
   process.env.APP_ENV = 'test'
 
   const { testDbUrl } = await getTestDbParameters(process.env)
-  const rootTestDatabaseName =
-    process.env.TEST_DB_ROOT_DATABASE_NAME ?? 'test_db'
+  const rootTestDatabaseName = process.env.TEST_DB_ROOT_DATABASE_NAME ?? 'test_db'
 
   const ROOT_TEST_DATABASE_URL = `${testDbUrl}/${rootTestDatabaseName}`
   console.log('[setup] rootTestDatabaseUrl:', ROOT_TEST_DATABASE_URL)
-  const adapter = new PrismaPg({ connectionString: ROOT_TEST_DATABASE_URL })
-  const rootClient = new PrismaClient({ adapter })
+  const rootClient = createDb(ROOT_TEST_DATABASE_URL)
 
   const maxWorkers = config?.maxWorkers ?? 1
   console.log('[setup] maxWorkers:', maxWorkers)
@@ -42,9 +39,7 @@ export async function setup({ config }: TestProject) {
   try {
     await Promise.all(
       databaseNames.map((databaseName) => {
-        return rootClient.$executeRawUnsafe(
-          `DROP DATABASE IF EXISTS "${databaseName}"`
-        )
+        return rootClient.$executeRawUnsafe(`DROP DATABASE IF EXISTS "${databaseName}"`)
       })
     )
   } finally {

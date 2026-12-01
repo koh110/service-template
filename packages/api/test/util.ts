@@ -1,6 +1,6 @@
 import cp from 'node:child_process'
 import { promisify } from 'node:util'
-import { PrismaPg } from '@prisma/adapter-pg'
+import { createDb } from 'shared/src/db'
 import { type Prisma, PrismaClient } from 'shared/src/prisma'
 
 const execAsync = promisify(cp.exec)
@@ -34,10 +34,8 @@ export async function getTestDbParameters(env: NodeJS.ProcessEnv) {
 }
 
 export async function getTestDbClient(env: NodeJS.ProcessEnv) {
-  const { user, password, host, port, testDbName } = await getTestDbParameters(env)
-  const databaseUrl = `postgresql://${user}:${password}@${host}:${port}/${testDbName}`
-  const adapter = new PrismaPg({ connectionString: databaseUrl })
-  return new PrismaClient({ adapter })
+  const { testDbUrl, testDbName } = await getTestDbParameters(env)
+  return createDb(`${testDbUrl}/${testDbName}`)
 }
 
 export async function truncateTables(

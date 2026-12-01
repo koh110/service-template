@@ -1,8 +1,7 @@
-import { PrismaPg } from '@prisma/adapter-pg'
-import { PrismaClient } from 'shared/src/prisma'
+import { createDb } from 'shared/src/db'
 import { DATABASE } from '../config.js'
 
+// 単一入口: adapter 結線は shared/src/db の createDb (サンプルファクトリ) に寄せる
 export function createClient() {
-  const adapter = new PrismaPg({ connectionString: DATABASE.url })
-  return new PrismaClient({ adapter })
+  return createDb(DATABASE.url)
 }

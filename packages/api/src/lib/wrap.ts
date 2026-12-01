@@ -63,18 +63,3 @@ export async function handleError(error: Error, c: Context) {
   )
 }
 
-export function numberToHonoHttpStatus(
-  status: number
-): NonNullable<ConstructorParameters<typeof HTTPException>[0]> {
-  switch (status) {
-    case 200:
-    case 400:
-    case 401:
-    case 403:
-    case 404:
-    case 500:
-      return status
-    default:
-      return 500
-  }
-}

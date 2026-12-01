@@ -21,6 +21,7 @@ issue #39(Policy as Code への移行)の部分実装として、静的解析ツ
   - knip: unused exports 10 件(api re-export、client/shared の glue 等)、unused files 4 件(client glue)、unused deps 3 件(`@radix-ui/react-icons`、`@prisma/adapter-pg`、`@prisma/client`)
   - knip 6.48 の tool 制約で抑制できない既知検出(実挙動は正常): `packages/api/test/setup.ts`/`globalSetup.ts` の unused+unresolved(vitest plugin が setupFiles を repo root 相対で解決するため)、`./+types/*` unresolved(react-router typed routes の仮想モジュール)。knip への issue 化と上位バージョンでの再検証を候補とする
   - hadolint: DL3059(consecutive RUN)×3、DL3066(non-numeric user-id)×4(info)
+  - zizmor: artipacked 14 件(actions/checkout の `persist-credentials: false` 未指定。auto-fix 対象)、excessive-permissions 10 件(package workflow の `contents: write`)
 
 ## バージョン固定の規則
 

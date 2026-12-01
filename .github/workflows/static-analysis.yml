@@ -13,6 +13,7 @@ jobs:
   actionlint:
     name: actionlint (warn)
     runs-on: ubuntu-latest
+    permissions: {}
     continue-on-error: true
     timeout-minutes: 10
     steps:
@@ -25,6 +26,7 @@ jobs:
   zizmor:
     name: zizmor (warn)
     runs-on: ubuntu-latest
+    permissions: {}
     continue-on-error: true
     timeout-minutes: 10
     env:
@@ -41,6 +43,7 @@ jobs:
   knip:
     name: knip (warn)
     runs-on: ubuntu-latest
+    permissions: {}
     continue-on-error: true
     timeout-minutes: 15
     steps:
@@ -57,6 +60,7 @@ jobs:
   shellcheck:
     name: shellcheck (warn)
     runs-on: ubuntu-latest
+    permissions: {}
     continue-on-error: true
     timeout-minutes: 10
     steps:
@@ -69,6 +73,7 @@ jobs:
   hadolint:
     name: hadolint (warn)
     runs-on: ubuntu-latest
+    permissions: {}
     continue-on-error: true
     timeout-minutes: 10
     steps:
@@ -81,6 +86,7 @@ jobs:
   gitleaks:
     name: gitleaks (warn)
     runs-on: ubuntu-latest
+    permissions: {}
     continue-on-error: true
     timeout-minutes: 10
     steps:

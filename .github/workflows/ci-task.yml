@@ -23,6 +23,7 @@ env:
 jobs:
   lint:
     runs-on: ubuntu-latest
+    permissions: {}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
@@ -32,9 +33,10 @@ jobs:
         with:
           node-version: 24.x
       - run: npm ci
-      - run: npm run lint -w ${{ env.WORKSPACE_NAME }}
+      - run: npm run lint -w "$WORKSPACE_NAME"
   test:
     runs-on: ubuntu-latest
+    permissions: {}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
@@ -45,5 +47,5 @@ jobs:
           node-version: 24.x
       - run: npm ci
       - run: npm run build -w shared
-      - run: npm run build -w ${{ env.WORKSPACE_NAME }}
-      - run: npm run test-ci -w ${{ env.WORKSPACE_NAME }}
+      - run: npm run build -w "$WORKSPACE_NAME"
+      - run: npm run test-ci -w "$WORKSPACE_NAME"

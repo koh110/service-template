@@ -23,6 +23,7 @@ env:
 jobs:
   lint:
     runs-on: ubuntu-latest
+    permissions: {}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
@@ -32,15 +33,16 @@ jobs:
         with:
           node-version: 24.x
       - run: npm ci
-      - run: npm run lint -w ${{ env.WORKSPACE_NAME }}
+      - run: npm run lint -w "$WORKSPACE_NAME"
   test:
     runs-on: ubuntu-latest
+    permissions: {}
     strategy:
       matrix:
         shard: [1, 2]
     services:
       postgres:
-        image: postgres
+        image: postgres:17@sha256:97fb53376be3e4fb1a8a61421daa69dcc3bf2fa39bda3259f5245f9a455af1a9
         env:
           POSTGRES_USER: postgres
           POSTGRES_PASSWORD: test_password
@@ -62,10 +64,12 @@ jobs:
           node-version: 24.x
       - run: npm ci
       - run: npm run build -w shared
-      - run: npm run build -w ${{ env.WORKSPACE_NAME }}
-      - run: npm run test-ci -w ${{ env.WORKSPACE_NAME }} -- --shard=${{ matrix.shard }}/${{ strategy.job-total }}
+      - run: npm run build -w "$WORKSPACE_NAME"
+      - run: npm run test-ci -w "$WORKSPACE_NAME" -- --shard="$SHARD/$TOTAL"
         env:
           TEST_DB_HOST: localhost
+          SHARD: ${{ matrix.shard }}
+          TOTAL: ${{ strategy.job-total }}
           TEST_DB_USER: postgres
           TEST_DB_PASSWORD: test_password
           TEST_DB_PORT: 5432

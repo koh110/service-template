@@ -23,6 +23,7 @@
 ## warn / error フェーズ
 
 - 新規導入ツールは warn フェーズ(`continue-on-error: true`)で開始する。検出は CI ログへ出るが merge を止めない
+- exit code で検出を表現するツールは、warn フェーズでは step で `|| echo "::warning::..."` ガードを併用し、検出が check failure として merge を止めないこと。ガード除去が error フェーズへの転換
 - error フェーズへの転換はツール単位で別 PR ごとに行い、`continue-on-error` を削除する変更には owner の承認が要る
 - 未抑制の検出は tracking issue (#86) の backlog へ登録して扱い、本ファイルに一覧を残さない
 

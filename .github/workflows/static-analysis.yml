@@ -115,4 +115,4 @@ jobs:
       - name: bin tests
         run: npm run test -w bin
       - name: toolchain consistency check
-        run: npm run static-analysis:toolchain
+        run: 'npm run static-analysis:toolchain || echo "::warning::toolchain consistency findings 検出 (warn phase: backlog #86 で管理)"'

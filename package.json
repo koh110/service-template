@@ -3,6 +3,10 @@
   "workspaces": [
     "packages/*"
   ],
+  "engines": {
+    "node": "26.x"
+  },
+  "packageManager": "npm@11.20.0",
   "scripts": {
     "init": "npm run init-local -w bin",
     "test-lint-rules": "node --experimental-strip-types lint-rules/run-tests.ts",
@@ -10,6 +14,7 @@
     "format": "npm run format --workspaces --if-present",
     "test": "npm run test --workspaces --if-present",
     "static-analysis:knip": "npx knip@6.48.0",
+    "static-analysis:toolchain": "node --no-warnings=ExperimentalWarning packages/bin/src/index.ts check-toolchain",
     "predev:client": "npm run build -w shared",
     "dev:client": "npm run dev -w client",
     "predev:api": "npm run build -w shared",

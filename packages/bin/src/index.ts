@@ -38,6 +38,13 @@ async function main() {
     const [, packageName] = positionals
     return await developmentEnv(packageName)
   }
+  if (positionals[0] === 'check-toolchain') {
+    const { checkToolchain, printFindings } = await import('./lib/check-toolchain.ts')
+    const result = checkToolchain(process.cwd())
+    printFindings(result)
+    process.exitCode = result.exitCode
+    return
+  }
   if (positionals[0] === 'docker-compose') {
     const rawArgs = argsFrom(1)
     const { runDockerCompose } = await import('./lib/docker-compose.ts')

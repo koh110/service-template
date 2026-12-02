@@ -1,12 +1,12 @@
 {
-  "private": true,
   "name": "bin",
+  "private": true,
   "type": "module",
   "scripts": {
     "init-local": "node ./src/index.ts init-local",
     "env": "node --no-warnings=ExperimentalWarning ./src/index.ts env",
     "docker-compose": "node --no-warnings=ExperimentalWarning ./src/index.ts docker-compose",
-    "test": "",
+    "test": "node --no-warnings=ExperimentalWarning --test src",
     "format": "vp fmt package.json src --write",
     "format-check": "vp fmt package.json src --check",
     "lint": "vp lint src",

@@ -12,6 +12,13 @@
 | shellcheck | repository 内の `.sh` |
 | hadolint | 各 package の Dockerfile |
 | gitleaks | credential リーク検出(sample 混入防止) |
+| toolchain checker (packages/bin, `npm run static-analysis:toolchain`) | toolchain version の mirror drift 検出 |
+
+## toolchain version の source of truth
+
+- toolchain version の source of truth は root package.json の `engines.node` / `packageManager` の 1 箇所。
+- Dockerfile / GitHub Actions setup-node / `.node-version` / `@types/node` / TypeScript major は mirror であり、source of truth と一致していなければならない。整合性検証は toolchain checker が行う。
+- checker の検出は warn フェーズの backlog (#86) として扱い、version 更新方針の決定と併せて解消する。
 
 ## warn / error フェーズ
 

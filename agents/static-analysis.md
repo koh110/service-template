@@ -1,6 +1,6 @@
 # 静的解析の運用規則
 
-このファイルは AGENTS.md から参照される規則のみを置く。解消経過・検出履歴・PR 固有の一覧は tracking issue (#86) のコメントへ記録し、ここには書かない。
+このファイルは AGENTS.md から参照される規則のみを置く。解消経過・検出履歴・PR 固有の一覧はコメントへ記録し、ここには記述しない。
 
 ## 対象ツール（job: `static-analysis.yml`）
 
@@ -19,17 +19,10 @@
 - error フェーズへの転換はツール単位で別 PR ごとに行い、`continue-on-error` を削除する変更には owner の承認が要る
 - 未抑制の検出は tracking issue (#86) の backlog へ登録して扱い、本ファイルに一覧を残さない
 
-## バージョン固定
-
-- GH Actions は既存 culture に従い commit SHA + コメントで pin する
-- 外部ツール(docker image / pip / npx)も version を固定する
-- 新規導入時は `.npmrc` の `min-release-age` 制約に従い、リリース日を確認してから選ぶ
-- 規則として引用するツール挙動は pin 済みバージョンで実測してから書く。knip 6.48 の config 仕様(実測): `include`/`exclude` は file ではなく issue type の指定。issue 抑制は `ignoreIssues` を「file pattern: [issueType]」形で書く。`ignoreExports` は存在しない。workspace 単位で認容される key は `entry`/`paths`/`ignore*` 等に限られ `include` は不可
-
 ## suppression
 
 - 抑制は knip.jsonc に集約し、エントリごとに理由コメントを必須とする(フレームワーク/ランタイム由来の誤検知のみ認容)
-- 実欠陥(未使用 export・未使用 dependency)の抑制は禁止。fix か backlog への登録で扱う
+- 未使用 export・未使用 dependencyの抑制は禁止。fix か backlog への登録で扱う
 - 実行時要求への `ignoreDependencies`(例: generated client に対する `@prisma/client`)は理由コメント付きでのみ認容する
 - gitleaks の allowlist は `.gitleaks.toml` へ理由コメント付きでのみ追加する
 

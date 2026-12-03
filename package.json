@@ -23,9 +23,6 @@
   },
   "overrides": {
     "vite": "npm:@voidzero-dev/vite-plus-core@8.3.8001",
-    "@react-router/dev": {
-      "vite": "npm:vite@8.2.4"
-    },
     "vite-node": {
       "vite": "7.3.7"
     },
@@ -38,6 +35,9 @@
     "vitest": "5.0.5",
     "@prisma/config": {
       "effect": "3.22.1"
+    },
+    "@react-router/dev": {
+      "vite": "npm:@voidzero-dev/vite-plus-core@8.3.8001"
     }
   },
   "dependencies": {

@@ -18,10 +18,10 @@
   "dependencies": {
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "react-router": "^7.18.3"
+    "react-router": "^8.5.3"
   },
   "devDependencies": {
-    "@react-router/dev": "^7.18.3",
+    "@react-router/dev": "^8.5.3",
     "@testing-library/dom": "^10.4.0",
     "@testing-library/react": "^16.3.0",
     "@types/node": "^26.6.7",
@@ -30,6 +30,6 @@
     "@vitejs/plugin-react": "^6.0.5",
     "happy-dom": "^21.0.4",
     "typescript": "^6.0.3",
-    "vite-cli": "npm:vite@~8.2.4"
+    "vite-cli": "npm:@voidzero-dev/vite-plus-core@8.3.8001"
   }
 }

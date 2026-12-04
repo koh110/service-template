@@ -46,9 +46,8 @@ async function main() {
     return
   }
   if (positionals[0] === 'check-workspace-quality') {
-    const { checkWorkspaceQuality, printWorkspaceQualityFindings } = await import(
-      './lib/check-workspace-quality.ts'
-    )
+    const { checkWorkspaceQuality, printWorkspaceQualityFindings } =
+      await import('./lib/check-workspace-quality.ts')
     const result = checkWorkspaceQuality(process.cwd())
     printWorkspaceQualityFindings(result)
     process.exitCode = result.exitCode

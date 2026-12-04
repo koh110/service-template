@@ -30,7 +30,12 @@
 
 生成物(`src/generated/**`)は lint の対象外にしている。
 
-builtin ルールでは `no-console` を `packages/{api,client,task}/src` に対して error にし、logger 実装本体とテストだけ `vite.config.ts` の override で除外している(structured log の単一入口を保つため)。
+React Hook Form 規約(agents/react-form.md、client 固有 rule として `packages/client/src/**` のみで有効):
+
+- `coding-style/no-rhf-manual-sync` → react-hook-form を import した file で `watch('<field>')` と `setValue('<同じ field>', ...)` の併用を禁止する。field は `register` の直接 bind で扱う。変数経由の field 名と引数なし `watch()` は検出しない(既知の限界)
+- `coding-style/no-form-state-duplication` → `useForm` を使う file 内の primitive literal 初期値付き `useState("")` / `useState(0)` / `useState([])` を warn する(form field の二重管理の疑い。初期値は `defaultValue` / `defaultValues`)。UI state の正当な用途とは区別できないため warn 止め。例外は disable コメント直前に用途の理由を書き suppression audit で追跡
+- `coding-style/no-manual-form-reset` → `useForm` 由来の `reset()` 引数なし呼び出しを warn する。フォーム全体のリセットは `key` 更新による再マウントを優先(agents/react-form.md)。引数付きの部分 reset は対象外
+  builtin ルールでは `no-console` を `packages/{api,client,task}/src` に対して error にし、logger 実装本体とテストだけ `vite.config.ts` の override で除外している(structured log の単一入口を保つため)。
 
 ルールを追加・変更したら、違反例・準拠例を `lint-rules/run-tests.ts` に追加し、`npm run test-lint-rules` を通すこと(CI では `ci-lint-rules.yml` が実行する)。
 

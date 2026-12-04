@@ -162,6 +162,18 @@ export default defineConfig({
           'coding-style/no-server-action-forms': 'error',
           'coding-style/no-ts-node-loader': 'error'
         }
+      },
+      {
+        // React Hook Form 規約(agents/react-form.md、issue #33 追加 AC)。
+        // client 固有 rule なので client のみに適用する(AC「client 固有 rule は
+        // client のみに適用する」)。watch+setValue 手動同期は明確な違反なので error、
+        // useState 二重管理と reset() 手動呼び出しは例外し得る warn。
+        files: ['packages/client/src/**'],
+        rules: {
+          'coding-style/no-rhf-manual-sync': 'error',
+          'coding-style/no-form-state-duplication': 'warn',
+          'coding-style/no-manual-form-reset': 'warn'
+        }
       }
     ]
   }

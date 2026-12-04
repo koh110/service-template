@@ -9,14 +9,10 @@ export function createRoute(
 ) {
   createRouteId(app, dbClient)
 
-  app.get(
-    '/api/user' satisfies keyof schema.paths,
-    verifyAuthorizationMiddleware(),
-    async (c) => {
-      const res = await listUser({ dbClient })
-      return c.json(
-        res satisfies schema.paths['/api/user']['get']['responses']['200']['content']['application/json']
-      )
-    }
-  )
+  app.get('/api/user' satisfies keyof schema.paths, verifyAuthorizationMiddleware(), async (c) => {
+    const res = await listUser({ dbClient })
+    return c.json(
+      res satisfies schema.paths['/api/user']['get']['responses']['200']['content']['application/json']
+    )
+  })
 }

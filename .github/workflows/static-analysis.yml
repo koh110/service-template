@@ -134,10 +134,9 @@ jobs:
         run: 'npm run static-analysis:workspace-quality || echo "::warning::workspace quality findings 検出 (warn phase: backlog #44 で管理)"'
 
   ci-triggers:
-    name: ci triggers consistency (warn)
+    name: ci triggers consistency
     runs-on: ubuntu-latest
     permissions: {}
-    continue-on-error: true
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
@@ -150,4 +149,4 @@ jobs:
       - name: ci triggers checker tests
         run: npm run test -w bin
       - name: ci triggers consistency check
-        run: 'npm run static-analysis:ci-triggers || echo "::warning::ci triggers findings 検出 (warn phase: issue #36 で管理)"'
+        run: npm run static-analysis:ci-triggers

@@ -10,7 +10,7 @@ import { join } from 'node:path'
 // 2. 宣言 workflow の push / pull_request 双方の paths: が self・自 package・依存 package・
 //    repoInputs をカバーする (trigger に paths filter が無い場合は常時実行なので合格)
 // 3. repoInputs 宣言は全宣言 workflow で一致する
-// 検出時は exit 1 (warn フェーズでは continue-on-error)。
+// 検出時は exit 1。static-analysis の ci triggers consistency job は error gate として merge を止める。
 
 export type CiTriggerFinding = { file: string; message: string }
 

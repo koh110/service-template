@@ -88,9 +88,7 @@ function parseOperations(yamlText: string): Operation[] {
       continue
     }
 
-    const methodMatch = line.match(
-      /^ {4}(get|post|put|delete|patch):\s*$/
-    )
+    const methodMatch = line.match(/^ {4}(get|post|put|delete|patch):\s*$/)
     if (methodMatch) {
       flush()
       currentMethod = methodMatch[1] ?? null
@@ -161,11 +159,7 @@ function main() {
           // 持つ限り 400 は発生し得る。両方とも持たない operation
           // (例: 引数を取らない GET) のみを対象外とする。500 等は
           // body/parameters の有無に関わらず対象のまま。
-          if (
-            status === '400' &&
-            !op.hasRequestBody &&
-            !op.hasParameters
-          ) {
+          if (status === '400' && !op.hasRequestBody && !op.hasParameters) {
             return false
           }
           return !op.statusCodes.includes(status)
@@ -176,12 +170,8 @@ function main() {
       return missingStatuses.length > 0
     })
 
-  console.log(
-    `Total ${targetMethods.join('/')} operations: ${targetOperations.length}`
-  )
-  console.log(
-    `Missing ${targetStatuses.join('/')}: ${missing.length} operations`
-  )
+  console.log(`Total ${targetMethods.join('/')} operations: ${targetOperations.length}`)
+  console.log(`Missing ${targetStatuses.join('/')}: ${missing.length} operations`)
   console.log('---')
   for (const { op, missingStatuses } of missing) {
     console.log(

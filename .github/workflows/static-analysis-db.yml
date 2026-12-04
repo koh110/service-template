@@ -1,0 +1,64 @@
+name: Static analysis (DB)
+
+# warn フェーズ: 各 job は continue-on-error。error phase 転換は agents/static-analysis.md の
+# 方針に従い別 PR + owner 承認で行う(service-template issue #31)。
+on:
+  push:
+    paths:
+      - '.github/workflows/static-analysis-db.yml'
+      - 'packages/shared/prisma/**'
+      - 'packages/bin/**'
+      - 'packages/shared/package.json'
+      - 'package.json'
+      - 'package-lock.json'
+      - '.npmrc'
+  pull_request:
+    paths:
+      - '.github/workflows/static-analysis-db.yml'
+      - 'packages/shared/prisma/**'
+      - 'packages/bin/**'
+      - 'packages/shared/package.json'
+      - 'package.json'
+      - 'package-lock.json'
+      - '.npmrc'
+
+permissions:
+  contents: read
+
+jobs:
+  migration-seed-inserts:
+    name: migration seed inserts (warn)
+    runs-on: ubuntu-latest
+    permissions: {}
+    continue-on-error: true
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - name: Use Node.js
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 26.x
+      - name: bin tests
+        run: npm run test -w bin
+      - name: migration seed inserts check
+        run: 'npm run static-analysis:migration-seed-inserts || echo "::warning::migration seed inserts findings 検出 (warn phase: error 転換は owner 判断)"'
+
+  prisma-schema-validate:
+    name: prisma schema validate (warn)
+    runs-on: ubuntu-latest
+    permissions: {}
+    continue-on-error: true
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - name: Use Node.js
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 26.x
+      - run: npm ci
+      - name: prisma validate
+        run: 'npm run db-validate -w shared || echo "::warning::prisma validate 失敗 (warn phase: error 転換は owner 判断)"'

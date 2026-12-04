@@ -60,5 +60,12 @@ async function main() {
     process.exitCode = await runDockerCompose(rawArgs)
     return
   }
+  if (positionals[0] === 'check-ci-triggers') {
+    const { checkCiTriggers, printCiTriggerFindings } = await import('./lib/check-ci-triggers.ts')
+    const result = checkCiTriggers(process.cwd())
+    printCiTriggerFindings(result)
+    process.exitCode = result.exitCode
+    return
+  }
 }
 main().catch(console.error)

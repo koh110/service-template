@@ -14,12 +14,21 @@
 | gitleaks | credential リーク検出(sample 混入防止) |
 | toolchain checker (packages/bin, `npm run static-analysis:toolchain`) | toolchain version の mirror drift 検出 |
 | workspace quality checker (packages/bin, `npm run static-analysis:workspace-quality`) | workspace の required quality script 欠落・no-op・CI coverage 欠落の検出 (policy/workspace-quality.json が required を宣言) |
+| ci triggers checker (packages/bin, `npm run static-analysis:ci-triggers`) | package CI の path filter 整合(依存 graph・repository input) |
 
 ## toolchain version の source of truth
 
 - toolchain version の source of truth は root package.json の `engines.node` / `packageManager` の 1 箇所。
 - Dockerfile / GitHub Actions setup-node / `.node-version` / `@types/node` / TypeScript major は mirror であり、source of truth と一致していなければならない。整合性検証は toolchain checker が行う。
 - checker の検出は warn フェーズの backlog (#86) として扱い、version 更新方針の決定と併せて解消する。
+
+## package CI path filter の整合(issue #36)
+
+- 基準は `policy/ci-triggers.json` が宣言する: package 依存 graph(`packages.<pkg>.deps`)と repository-wide input(`repoInputs`: `package.json` / `package-lock.json` / `.npmrc` / `vite.config.ts` / `lint-rules/**` / `policy/**`)。
+- 依存規則の根拠: `shared` は `api` / `client` / `spa` / `task` から import される(依存方向は AGENTS.md の layer 規則に従う)。依存 package の変更は依存側 package の CI を必ず走らせなければならない。`repoInputs` は全 workspace の gate(npm install・lint rules・vite root config・checker policy)に影響するため各 package CI の paths に必須。
+- 各 `ci-<pkg>.yml` の `push` と `pull_request` 双方に、workflow 自身(self: CI 変更で CI が走る)、`packages/<pkg>/**`、`packages/<dep>/**`、`repoInputs` の全てを含むこと。
+- `bin` は tooling workspace として package CI ではなく `coveredBy` で検査する: 常時実行 workflow(`static-analysis.yml`、paths filter 無し)が `bin` を参照すること(bin tests step)。
+- 検出は warn フェーズで扱い、解消は issue #36 で管理する。
 
 ## warn / error フェーズ
 

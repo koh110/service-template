@@ -3,18 +3,25 @@ name: CI bin
 on:
   push:
     paths:
+      - '.github/workflows/ci-bin.yml'
       - 'packages/bin/**'
       - 'package.json'
+      - 'package-lock.json'
+      - '.npmrc'
       - 'vite.config.ts'
       - 'lint-rules/**'
+      - 'policy/**'
     branches: [ main ]
   pull_request:
     paths:
       - '.github/workflows/ci-bin.yml'
       - 'packages/bin/**'
       - 'package.json'
+      - 'package-lock.json'
+      - '.npmrc'
       - 'vite.config.ts'
       - 'lint-rules/**'
+      - 'policy/**'
 
 env:
   WORKSPACE_NAME: bin

@@ -93,10 +93,27 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           persist-credentials: false
+          # 変更 history 全体を scan するため full checkout (default は 1 commit)
+          fetch-depth: 0
       - name: gitleaks
-        uses: docker://ghcr.io/gitleaks/gitleaks:v8.30.1
-        with:
-          args: detect --source /github/workspace --no-banner -v
+        # container 内 git の owner 不一致で dubious ownership → 0 commits scanned に
+        # 化ける (issue #109)。safe.directory を env で明示し、scan 件数を guard する。
+        run: |
+          output="$(docker run --rm \
+            -e GIT_CONFIG_COUNT=1 \
+            -e GIT_CONFIG_KEY_0=safe.directory \
+            -e "GIT_CONFIG_VALUE_0=*" \
+            -v "$PWD:/repo:ro" \
+            ghcr.io/gitleaks/gitleaks:v8.30.1 \
+            detect --source /repo --no-banner -v 2>&1)"
+          printf '%s\n' "$output"
+          if ! printf '%s' "$output" | grep -qE "[1-9][0-9]* commits scanned"; then
+            echo "::error::gitleaks scan が 1 commit 以上を処理できていません (scan 失敗)"
+            exit 1
+          fi
+          if printf '%s' "$output" | grep -qE "[1-9][0-9]* leaks found"; then
+            exit 1
+          fi
 
   toolchain:
     name: toolchain consistency (warn)

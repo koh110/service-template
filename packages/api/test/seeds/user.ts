@@ -1,10 +1,7 @@
 import { randomUUID } from 'node:crypto'
 import { Prisma } from 'shared/src/prisma'
 
-export function createUserSeed(
-  seed: Partial<Prisma.$userPayload['scalars']>,
-  prefix: string = ''
-) {
+export function createUserSeed(seed: Partial<Prisma.$userPayload['scalars']>, prefix: string = '') {
   const random = randomUUID()
   const now = new Date()
 

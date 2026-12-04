@@ -29,10 +29,7 @@ async function main() {
           return
         }
         ;(async () => {
-          const [path, fs] = await Promise.all([
-            import('node:path'),
-            import('node:fs')
-          ])
+          const [path, fs] = await Promise.all([import('node:path'), import('node:fs')])
           const proxyDir = path.resolve(localProxyConfigDir)
           const apiFile = path.resolve(proxyDir, 'api.json')
           const apiTmpFile = path.resolve(proxyDir, 'api.json.tmp')

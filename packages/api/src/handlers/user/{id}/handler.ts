@@ -21,9 +21,7 @@ export async function updateUser({
 }): Promise<UpdateUserResponse['200']['content']['application/json']> {
   const res = await dbClient.user.findUnique({ where: { id } })
   if (!res) {
-    throw createHttpException<
-      UpdateUserResponse['404']['content']['application/json']
-    >(404, {
+    throw createHttpException<UpdateUserResponse['404']['content']['application/json']>(404, {
       type: 'about:blank',
       title: 'Not Found',
       status: 404,

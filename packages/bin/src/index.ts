@@ -45,6 +45,15 @@ async function main() {
     process.exitCode = result.exitCode
     return
   }
+  if (positionals[0] === 'check-workspace-quality') {
+    const { checkWorkspaceQuality, printWorkspaceQualityFindings } = await import(
+      './lib/check-workspace-quality.ts'
+    )
+    const result = checkWorkspaceQuality(process.cwd())
+    printWorkspaceQualityFindings(result)
+    process.exitCode = result.exitCode
+    return
+  }
   if (positionals[0] === 'docker-compose') {
     const rawArgs = argsFrom(1)
     const { runDockerCompose } = await import('./lib/docker-compose.ts')

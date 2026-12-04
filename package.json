@@ -12,6 +12,7 @@
     "test-lint-rules": "node --experimental-strip-types lint-rules/run-tests.ts",
     "lint": "npm run lint --workspaces --if-present",
     "format": "npm run format --workspaces --if-present",
+    "format:check": "npm run format-check --workspaces --if-present",
     "test": "npm run test --workspaces --if-present",
     "static-analysis:knip": "npx knip@6.48.0",
     "static-analysis:toolchain": "node --no-warnings=ExperimentalWarning packages/bin/src/index.ts check-toolchain",

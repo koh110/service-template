@@ -1,5 +1,5 @@
 import { expect, test } from 'vite-plus/test'
-import { hello } from './hello.js'
+import { hello } from './index.js'
 
 test('hello greets by name and reports the user count', async () => {
   const dbClient = {

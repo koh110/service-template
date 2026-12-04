@@ -12,14 +12,14 @@ async function main() {
 
   switch (command) {
     case 'migrate': {
-      const { migrate } = await import('./tasks/migrate.js')
+      const { migrate } = await import('./tasks/migrate/index.js')
       await migrate()
       break
     }
     case 'hello': {
       const { loadDatabaseConfig } = await import('./config.js')
       const { createClient } = await import('./lib/database.js')
-      const { hello } = await import('./tasks/hello.js')
+      const { hello } = await import('./tasks/hello/index.js')
       const { url } = loadDatabaseConfig()
       const dbClient = createClient(url)
       try {

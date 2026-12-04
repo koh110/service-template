@@ -6,13 +6,7 @@ export type HelloDbClient = {
   }
 }
 
-export async function hello({
-  dbClient,
-  name
-}: {
-  dbClient: HelloDbClient
-  name: string
-}) {
+export async function hello({ dbClient, name }: { dbClient: HelloDbClient; name: string }) {
   const count = await dbClient.user.count()
   return `Hello, ${name}! There are ${count} user(s) in the database.`
 }

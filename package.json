@@ -17,6 +17,7 @@
     "static-analysis:suppressions": "node --no-warnings=ExperimentalWarning packages/bin/src/index.ts check-suppressions",
     "static-analysis:task-structure": "node --no-warnings=ExperimentalWarning packages/bin/src/index.ts check-task-structure",
     "static-analysis:migration-seed-inserts": "node --no-warnings=ExperimentalWarning packages/bin/src/index.ts check-migration-seed-inserts",
+    "static-analysis:seed-structure": "node --no-warnings=ExperimentalWarning packages/bin/src/index.ts check-seed-structure",
     "predev:client": "npm run build -w shared",
     "dev:client": "npm run dev -w client",
     "predev:api": "npm run build -w shared",

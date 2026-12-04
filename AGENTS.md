@@ -106,8 +106,8 @@
 - build
   1. npm run build -w shared
   2. npm run build -w task
-- タスクを追加する場合は `src/tasks/` に実装を置き、`src/index.ts` の switch から `await import()` で遅延読み込みする(あるタスクの実行に他タスク用の env を要求しないようにするため)
-- 1タスク = 1ディレクトリとし、`index`(統合)/`db`(永続化)/`lib`(純粋関数)/通知 に分解する。タスク別 config は部品ローダーを合成する `loadXxxConfig()` で組み立てる
+- タスクを追加する場合は `src/tasks/<task>/index.ts` に実装を置き、`src/index.ts` の switch から `await import()` で遅延読み込みする。directory 構成・command と directory の対応・遅延 import は `task structure consistency`(static-analysis)で検査する。遅延読み込みの rationale: あるタスクの実行に他タスク用の env を要求しないようにするため
+- task 内部の `index`(統合)/`db`(永続化)/`lib`(純粋関数)/通知 への分解と、タスク別 config を部品ローダーを合成する `loadXxxConfig()` で組み立てる判断は人間判断として残す
 
 ## Static Analysis Guidelines
 

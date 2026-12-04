@@ -14,6 +14,10 @@ import { noArrowComponentRule } from './rules/no-arrow-component.ts'
 import { noVitestImportRule } from './rules/no-vitest-import.ts'
 import { truncateTablesInBeforeAllRule } from './rules/truncate-tables-in-before-all.ts'
 import { noMockInGlobalSetupRule } from './rules/no-mock-in-global-setup.ts'
+import { noApiCallInUseEffectRule } from './rules/no-api-call-in-use-effect.ts'
+import { noMemoizationHooksRule } from './rules/no-memoization-hooks.ts'
+import { noServerActionFormsRule } from './rules/no-server-action-forms.ts'
+import { noTsNodeLoaderRule } from './rules/no-ts-node-loader.ts'
 
 const plugin: Plugin = {
   meta: {
@@ -29,7 +33,11 @@ const plugin: Plugin = {
     'no-arrow-component': noArrowComponentRule,
     'no-vitest-import': noVitestImportRule,
     'truncate-tables-in-before-all': truncateTablesInBeforeAllRule,
-    'no-mock-in-global-setup': noMockInGlobalSetupRule
+    'no-mock-in-global-setup': noMockInGlobalSetupRule,
+    'no-memoization-hooks': noMemoizationHooksRule,
+    'no-api-call-in-use-effect': noApiCallInUseEffectRule,
+    'no-server-action-forms': noServerActionFormsRule,
+    'no-ts-node-loader': noTsNodeLoaderRule
   }
 }
 

@@ -142,6 +142,26 @@ export default defineConfig({
         rules: {
           'api-contract/require-httpexception-res': 'error'
         }
+      },
+      {
+        // AGENTS.md の React / TypeScript Guidelines の guard(issue #33)。
+        // useMemo/useCallback 回避は「パフォーマンス問題時だけ」の例外guidelineなので warn
+        // (例外は理由付き disable コメントで許可し suppression audit で追跡)。
+        // useEffect 内 API 呼び出し、Server Action フォーム、ts-node loader は明確な違反なので error。
+        // useMemo/useCallback とフォーム/effect guard 自体は client/spa の rule 内 gate で限定する。
+        files: [
+          'packages/api/src/**',
+          'packages/client/src/**',
+          'packages/spa/app/**',
+          'packages/spa/src/**',
+          'packages/task/src/**'
+        ],
+        rules: {
+          'coding-style/no-memoization-hooks': 'warn',
+          'coding-style/no-api-call-in-use-effect': 'error',
+          'coding-style/no-server-action-forms': 'error',
+          'coding-style/no-ts-node-loader': 'error'
+        }
       }
     ]
   }

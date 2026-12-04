@@ -33,16 +33,15 @@
 - 以下のガイドラインに従う
   - https://react.dev/learn/you-might-not-need-an-effect
 - useEffectを変更検知で利用することを禁じる
-- useEffectでAPI Callすることを禁じる(GET は Server Actions、変更系はイベントハンドラから呼ぶ)
-- useCallback, useMemoの利用を避ける
-  - パフォーマンスに問題が発生した場合のみ利用を検討する
+- useEffect 内で API を呼ぶパターンは lint で機械化済み(`coding-style/no-api-call-in-use-effect`。GET は Server Actions、変更系はイベントハンドラから呼ぶ。agents/lint-rules.md 参照)
+- `useCallback`, `useMemo` の使用は lint が warn する。パフォーマンス問題を実測した場合だけ使い、例外の書き方は agents/lint-rules.md 参照
 - コンポーネント表示/非表示の制御はActivityを利用する
   - 例外: `null` から non-null への型の絞り込みが必要なケースは Activity を使わず条件付きレンダリングにする(`mode` の条件では型が絞り込まれず、hidden でも子要素は render されるため)
 - フォームを実装するときは `agents/react-form.md` を読む(React Hook Form の規約)
 
 ## TypeScript Guidelines
 
-- Node.jsで実行する場合は `ts-node` などのライブラリを利用を禁止し `strip-types` を利用する
+- Node.jsで実行する場合は `strip-types` を利用する(ts-node 系 loader library の import 禁止は lint で機械化済み。agents/lint-rules.md 参照)
 - 最新のバージョンに従った書き方をする
 - 推論できる型は推論を優先して採用し、再定義を禁じる
 - 可能な場合は必ず `as const` を記述する

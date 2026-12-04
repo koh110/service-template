@@ -2,20 +2,28 @@ name: CI api
 
 on:
   push:
+    branches: [main]
     paths:
+      - '.github/workflows/ci-api.yml'
       - 'packages/api/**'
+      - 'packages/shared/**'
       - 'package.json'
+      - 'package-lock.json'
+      - '.npmrc'
       - 'vite.config.ts'
       - 'lint-rules/**'
-    branches: [ main ]
+      - 'policy/**'
   pull_request:
     paths:
       - '.github/workflows/ci-api.yml'
       - 'packages/shared/**'
       - 'packages/api/**'
       - 'package.json'
+      - 'package-lock.json'
+      - '.npmrc'
       - 'vite.config.ts'
       - 'lint-rules/**'
+      - 'policy/**'
 
 env:
   WORKSPACE_NAME: api

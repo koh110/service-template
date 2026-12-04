@@ -11,6 +11,8 @@ on:
       - 'package-lock.json'
       - 'vite.config.ts'
       - 'lint-rules/**'
+      - 'policy/**'
+      - '.npmrc'
     branches: [ main ]
   pull_request:
     paths:
@@ -22,6 +24,8 @@ on:
       - 'package-lock.json'
       - 'vite.config.ts'
       - 'lint-rules/**'
+      - 'policy/**'
+      - '.npmrc'
 
 env:
   WORKSPACE_NAME: spa

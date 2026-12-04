@@ -2,19 +2,26 @@ name: CI shared
 
 on:
   push:
+    branches: [main]
     paths:
+      - '.github/workflows/ci-shared.yml'
       - 'packages/shared/**'
       - 'package.json'
+      - 'package-lock.json'
+      - '.npmrc'
       - 'vite.config.ts'
       - 'lint-rules/**'
-    branches: [ main ]
+      - 'policy/**'
   pull_request:
     paths:
       - '.github/workflows/ci-shared.yml'
       - 'packages/shared/**'
       - 'package.json'
+      - 'package-lock.json'
+      - '.npmrc'
       - 'vite.config.ts'
       - 'lint-rules/**'
+      - 'policy/**'
 
 env:
   WORKSPACE_NAME: shared

@@ -116,6 +116,18 @@ export default defineConfig({
         }
       },
       {
+        // testing guidelines(agents/testing-guidelines.md)の機械化: import 元(vitest 直接 import 禁止)、
+        // truncateTables の呼び出し位置(beforeAll 限定)、global setup の vi.mock 禁止。
+        // テストファイルと test helper(packages/<pkg>/test/ 配下)に適用する。各ルールの適用可否の
+        // 最終判定はルール実装側(lint-rules/rules/)がファイル名で行う。
+        files: ['**/*.test.ts', '**/*.test.tsx', 'packages/*/test/**'],
+        rules: {
+          'coding-style/no-vitest-import': 'error',
+          'coding-style/truncate-tables-in-before-all': 'error',
+          'coding-style/no-mock-in-global-setup': 'error'
+        }
+      },
+      {
         // validator コールバックの戻り値型注釈、req.param()/req.query() 直接呼び出し禁止は
         // handler の実装規約(agents/api-contract.md)であるため handlers 配下に限定する。
         files: ['packages/api/src/handlers/**'],

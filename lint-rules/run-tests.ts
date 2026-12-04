@@ -12,6 +12,9 @@ import { enforceZodEntrypointRule } from './rules/enforce-zod-entrypoint.ts'
 import { enforceLoggerLiteralRule } from './rules/enforce-logger-literal.ts'
 import { noFindFirstRule } from './rules/no-find-first.ts'
 import { noWriteInLoopRule } from './rules/no-write-in-loop.ts'
+import { noVitestImportRule } from './rules/no-vitest-import.ts'
+import { truncateTablesInBeforeAllRule } from './rules/truncate-tables-in-before-all.ts'
+import { noMockInGlobalSetupRule } from './rules/no-mock-in-global-setup.ts'
 import { requireReturnResponseRule } from './rules/require-return-response.ts'
 import { noArrowComponentRule } from './rules/no-arrow-component.ts'
 
@@ -353,6 +356,107 @@ tester.run('no-write-in-loop', noWriteInLoopRule, {
       filename: 'packages/api/src/features/user/db.ts',
       errors: 1
     }
+  ]
+})
+
+tester.run('no-vitest-import', noVitestImportRule, {
+  valid: [
+    // 準拠: vite-plus/test から import する
+    {
+      code: "import { test, expect } from 'vite-plus/test'",
+      filename: 'packages/api/src/handlers/user/handler.test.ts'
+    },
+    // 準拠: 型 import は vite-plus/test/node を使う
+    {
+      code: "import type { TestProject } from 'vite-plus/test/node'",
+      filename: 'packages/api/test/globalSetup.ts'
+    },
+    {
+      code: "import { Prisma } from 'shared/src/prisma'",
+      filename: 'packages/api/test/seeds/user.ts'
+    },
+    // 対象外: テストファイル・test/ 配下以外での vitest import(この rule は test 関連だけ見る)
+    { code: "import { expect } from 'vitest'", filename: 'packages/bin/src/lib/example.ts' }
+  ],
+  invalid: [
+    {
+      code: "import { test } from 'vitest'",
+      filename: 'packages/api/src/handlers/user/handler.test.ts',
+      errors: 1
+    },
+    {
+      code: "import type { TestCase } from 'vitest'",
+      filename: 'packages/api/test/setup.ts',
+      errors: 1
+    },
+    {
+      code: "const { expect } = require('vitest')",
+      filename: 'packages/api/test/util.ts',
+      errors: 1
+    },
+    {
+      code: "const { test } = await import('vitest')",
+      filename: 'packages/api/test/util.ts',
+      errors: 1
+    }
+  ]
+})
+
+tester.run('truncate-tables-in-before-all', truncateTablesInBeforeAllRule, {
+  valid: [
+    // 準拠: beforeAll のコールバック内で初期化時に呼ぶ
+    {
+      code: "beforeAll(async () => {\n  await truncateTables(dbClient, ['user'])\n})",
+      filename: 'packages/api/src/handlers/user/handler.test.ts'
+    },
+    // 対象外: テスト関連以外のファイル
+    { code: 'truncateTables(client, [])', filename: 'packages/shared/src/db.ts' }
+  ],
+  invalid: [
+    // test 本文で呼ぶ(同一 worker の他テストのデータを消す)
+    {
+      code: "test('cleanup', async () => {\n  await truncateTables(dbClient, ['user'])\n})",
+      filename: 'packages/api/src/handlers/user/handler.test.ts',
+      errors: 1
+    },
+    {
+      code: "beforeEach(async () => {\n  await truncateTables(dbClient, ['user'])\n})",
+      filename: 'packages/api/src/handlers/user/handler.test.ts',
+      errors: 1
+    },
+    // ファイルトップレベル
+    {
+      code: "await truncateTables(dbClient, ['user'])",
+      filename: 'packages/api/src/handlers/user/handler.test.ts',
+      errors: 1
+    },
+    // beforeAll の外で helper 経由で呼ぶ
+    {
+      code: 'async function cleanup() {\n  await truncateTables(dbClient, [])\n}',
+      filename: 'packages/api/test/util.ts',
+      errors: 1
+    }
+  ]
+})
+
+tester.run('no-mock-in-global-setup', noMockInGlobalSetupRule, {
+  valid: [
+    // 準拠: 個別テストファイル内の vi.mock は規約どおりの書き方(グローバル setup だけ禁止)
+    { code: "vi.mock('console')", filename: 'packages/api/src/lib/logger/index.test.ts' },
+    {
+      code: 'export async function setup() { return }',
+      filename: 'packages/api/test/globalSetup.ts'
+    },
+    // 対象外: setup 以外の test helper ファイル
+    { code: "vi.mock('console')", filename: 'packages/api/test/util.ts' }
+  ],
+  invalid: [
+    {
+      code: "vi.mock('./lib/token-verifier', () => { return { verifyToken: () => true } })",
+      filename: 'packages/api/test/globalSetup.ts',
+      errors: 1
+    },
+    { code: "vi.doMock('console')", filename: 'packages/api/test/setup.ts', errors: 1 }
   ]
 })
 

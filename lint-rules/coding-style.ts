@@ -11,6 +11,9 @@ import { noFindFirstRule } from './rules/no-find-first.ts'
 import { noWriteInLoopRule } from './rules/no-write-in-loop.ts'
 import { requireReturnResponseRule } from './rules/require-return-response.ts'
 import { noArrowComponentRule } from './rules/no-arrow-component.ts'
+import { noVitestImportRule } from './rules/no-vitest-import.ts'
+import { truncateTablesInBeforeAllRule } from './rules/truncate-tables-in-before-all.ts'
+import { noMockInGlobalSetupRule } from './rules/no-mock-in-global-setup.ts'
 
 const plugin: Plugin = {
   meta: {
@@ -23,7 +26,10 @@ const plugin: Plugin = {
     'no-find-first': noFindFirstRule,
     'no-write-in-loop': noWriteInLoopRule,
     'require-return-response': requireReturnResponseRule,
-    'no-arrow-component': noArrowComponentRule
+    'no-arrow-component': noArrowComponentRule,
+    'no-vitest-import': noVitestImportRule,
+    'truncate-tables-in-before-all': truncateTablesInBeforeAllRule,
+    'no-mock-in-global-setup': noMockInGlobalSetupRule
   }
 }
 

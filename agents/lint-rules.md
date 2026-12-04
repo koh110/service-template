@@ -13,6 +13,9 @@
 - `coding-style/require-return-response` → `Response.json(...)` / `NextResponse.json(...)` を式文として捨てる(return 漏れ)ことを禁止する
 - `coding-style/no-arrow-component` → React コンポーネントの Arrow Function 定義と `FC` / `FunctionComponent` 型を禁止する(.tsx / .jsx のみ)
 - `coding-style/no-find-first` → `orderBy` を伴わない Prisma の `findFirst` を禁止する(api / task のみ。詳細は `agents/prisma-guidelines.md`)
+- `coding-style/no-vitest-import` → テストコード(`*.test.ts(x)` と `packages/<pkg>/test/` 配下)での `vitest` パッケージ直接 import を禁止する(`vite-plus/test` / `vite-plus/test/node` を使う。詳細は `agents/testing-guidelines.md`)
+- `coding-style/truncate-tables-in-before-all` → `truncateTables()` の呼び出しを `beforeAll` コールバック内に限定する(テストファイルと test helper。詳細は `agents/testing-guidelines.md`)
+- `coding-style/no-mock-in-global-setup` → グローバルテスト setup(`test/setup.ts` / `test/globalSetup.ts`)での `vi.mock()` / `vi.doMock()` 定義を禁止する(個別テストファイル内の `vi.mock` は対象外。詳細は `agents/testing-guidelines.md`)
 
 builtin ルールでは以下を全パッケージに対して error にしている(AGENTS.md の TypeScript / JavaScript Guidelines のうち機械的に検査できるもの)。
 

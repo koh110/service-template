@@ -11,6 +11,7 @@ import { noProcessEnvOutsideConfigRule } from './rules/no-process-env-outside-co
 import { enforceZodEntrypointRule } from './rules/enforce-zod-entrypoint.ts'
 import { enforceLoggerLiteralRule } from './rules/enforce-logger-literal.ts'
 import { noFindFirstRule } from './rules/no-find-first.ts'
+import { noWriteInLoopRule } from './rules/no-write-in-loop.ts'
 import { requireReturnResponseRule } from './rules/require-return-response.ts'
 import { noArrowComponentRule } from './rules/no-arrow-component.ts'
 
@@ -196,7 +197,10 @@ tester.run('enforce-logger-literal', enforceLoggerLiteralRule, {
 tester.run('no-find-first', noFindFirstRule, {
   valid: [
     // 準拠: 一意制約を使った findUnique
-    { code: 'tx.user.findUnique({ where: { id } })', filename: 'packages/api/src/features/user/db.ts' },
+    {
+      code: 'tx.user.findUnique({ where: { id } })',
+      filename: 'packages/api/src/features/user/db.ts'
+    },
     // 対象外: 並び順で 1 件を選ぶことが要件(orderBy あり)
     {
       code: "tx.user.findFirst({ where: { name }, orderBy: { created_at: 'desc' } })",
@@ -260,7 +264,10 @@ tester.run('no-arrow-component', noArrowComponentRule, {
       filename: 'packages/client/src/app/_components/button.tsx'
     },
     // 対象外: .ts ファイル
-    { code: 'const Schema = () => { return 1 }', filename: 'packages/client/src/app/_lib/schema.ts' }
+    {
+      code: 'const Schema = () => { return 1 }',
+      filename: 'packages/client/src/app/_lib/schema.ts'
+    }
   ],
   invalid: [
     {
@@ -277,6 +284,73 @@ tester.run('no-arrow-component', noArrowComponentRule, {
     {
       code: 'const Button: FC = function () { return <button /> }',
       filename: 'packages/client/src/app/_components/button.tsx',
+      errors: 1
+    }
+  ]
+})
+
+tester.run('no-write-in-loop', noWriteInLoopRule, {
+  valid: [
+    // 準拠: ループ外のバッチ write
+    {
+      code: 'async function createUsers(users) { return prisma.user.createMany({ data: users }) }',
+      filename: 'packages/api/src/features/user/db.ts'
+    },
+    // 対象外: ループ内の read(find)はこのルールの禁止対象ではない(AGENTS.md の禁止対象は INSERT/UPDATE/DELETE)
+    {
+      code: 'for (const id of ids) { tx.user.findUnique({ where: { id } }) }',
+      filename: 'packages/api/src/features/user/db.ts'
+    },
+    // 対象外: 反復 callback 内に関数 literal を渡しているが write はない
+    {
+      code: 'const ids = rows.map((row) => row.id)',
+      filename: 'packages/api/src/features/user/db.ts'
+    },
+    // 準拠: 単一の $transaction 配列でバッチ投入(ループではない)
+    {
+      code: 'prisma.$transaction([prisma.user.create({ data: a }), prisma.user.create({ data: b })])',
+      filename: 'packages/api/src/features/user/db.ts'
+    },
+    // 対象外: setInterval の callback(周期実行であり反復 write ではない)
+    {
+      code: 'setInterval(() => { prisma.user.create({ data }) }, 60000)',
+      filename: 'packages/task/src/tasks/sweep/index.ts'
+    },
+    // 限界: callback が変数経由(function literal として見えない)は検出しない
+    { code: 'users.forEach(deleteUser)', filename: 'packages/api/src/features/user/db.ts' }
+  ],
+  invalid: [
+    {
+      code: 'for (const user of users) { await prisma.user.create({ data: user }) }',
+      filename: 'packages/api/src/features/user/db.ts',
+      errors: 1
+    },
+    {
+      code: 'for (const id of ids) { await tx.user.update({ where: { id }, data: { active: true } }) }',
+      filename: 'packages/api/src/features/user/db.ts',
+      errors: 1
+    },
+    {
+      code: 'ids.forEach(async (id) => { await prisma.user.delete({ where: { id } }) })',
+      filename: 'packages/api/src/features/user/db.ts',
+      errors: 1
+    },
+    // Promise.all + map の callback 内 write も反復 write
+    {
+      code: 'await Promise.all(ids.map((id) => prisma.user.delete({ where: { id } })))',
+      filename: 'packages/api/src/features/user/db.ts',
+      errors: 1
+    },
+    // tagged template 形式の $executeRaw もループ内で検出
+    {
+      code: 'while (pending.length) { await db.$executeRaw`DELETE FROM sessions WHERE id = ${pending.pop()}` }',
+      filename: 'packages/task/src/tasks/sweep/index.ts',
+      errors: 1
+    },
+    // 多重ループでも write 1 件につき 1 報告
+    {
+      code: 'for (const id of ids) { for (const role of roles) { await prisma.userRole.upsert({ where: { userId: id, role }, create: {}, update: {} }) } }',
+      filename: 'packages/api/src/features/user/db.ts',
       errors: 1
     }
   ]

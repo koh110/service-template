@@ -8,6 +8,7 @@ import { enforceZodEntrypointRule } from './rules/enforce-zod-entrypoint.ts'
 import { noProcessEnvOutsideConfigRule } from './rules/no-process-env-outside-config.ts'
 import { enforceLoggerLiteralRule } from './rules/enforce-logger-literal.ts'
 import { noFindFirstRule } from './rules/no-find-first.ts'
+import { noWriteInLoopRule } from './rules/no-write-in-loop.ts'
 import { requireReturnResponseRule } from './rules/require-return-response.ts'
 import { noArrowComponentRule } from './rules/no-arrow-component.ts'
 
@@ -20,6 +21,7 @@ const plugin: Plugin = {
     'enforce-zod-entrypoint': enforceZodEntrypointRule,
     'enforce-logger-literal': enforceLoggerLiteralRule,
     'no-find-first': noFindFirstRule,
+    'no-write-in-loop': noWriteInLoopRule,
     'require-return-response': requireReturnResponseRule,
     'no-arrow-component': noArrowComponentRule
   }

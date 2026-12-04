@@ -19,6 +19,9 @@ import { noMemoizationHooksRule } from './rules/no-memoization-hooks.ts'
 import { noApiCallInUseEffectRule } from './rules/no-api-call-in-use-effect.ts'
 import { noServerActionFormsRule } from './rules/no-server-action-forms.ts'
 import { noTsNodeLoaderRule } from './rules/no-ts-node-loader.ts'
+import { noRhfManualSyncRule } from './rules/no-rhf-manual-sync.ts'
+import { noFormStateDuplicationRule } from './rules/no-form-state-duplication.ts'
+import { noManualFormResetRule } from './rules/no-manual-form-reset.ts'
 import { requireReturnResponseRule } from './rules/require-return-response.ts'
 import { noArrowComponentRule } from './rules/no-arrow-component.ts'
 
@@ -604,6 +607,144 @@ tester.run('coding-style/no-ts-node-loader', noTsNodeLoaderRule, {
     {
       code: 'require("@swc/register")',
       filename: 'packages/api/src/index.ts',
+      errors: 1
+    }
+  ]
+})
+
+tester.run('coding-style/no-rhf-manual-sync', noRhfManualSyncRule, {
+  valid: [
+    {
+      // 準拠: register 直接 bind
+      code: 'import { useForm } from "react-hook-form"\nfunction F() {\n  const { register } = useForm()\n  return <input {...register("name")} />\n}',
+      filename: 'packages/client/src/app/_components/guard-test.tsx'
+    },
+    {
+      // 準拠: watch のみを表示目的で読む
+      code: 'import { useForm } from "react-hook-form"\nfunction F() {\n  const { watch } = useForm()\n  return watch("email")\n}',
+      filename: 'packages/client/src/app/_components/guard-test.tsx'
+    },
+    {
+      // 準拠: 異なる field 同士の watch / setValue は手動同期ではない
+      code: 'import { useForm, useWatch } from "react-hook-form"\nfunction F() {\n  const { watch, setValue } = useForm()\n  watch("a")\n  setValue("b", 1)\n}',
+      filename: 'packages/client/src/app/_components/guard-test.tsx'
+    },
+    {
+      // 対象外(既知の限界): 引数なし watch() と setValue の併用は検出しない
+      code: 'import { useForm } from "react-hook-form"\nfunction F() {\n  const { watch, setValue } = useForm()\n  const all = watch()\n  setValue("x", 1)\n}',
+      filename: 'packages/client/src/app/_components/guard-test.tsx'
+    },
+    {
+      // 対象外: client 固有 rule は client のみに適用(spa では無効)
+      code: 'import { useForm } from "react-hook-form"\nfunction F() {\n  const { watch, setValue } = useForm()\n  watch("email")\n  setValue("email", 1)\n}',
+      filename: 'packages/spa/app/routes/users.tsx'
+    }
+  ],
+  invalid: [
+    {
+      // watch → setValue の順で同じ field 名
+      code: 'import { useForm } from "react-hook-form"\nfunction F() {\n  const { watch, setValue } = useForm()\n  const v = watch("email")\n  setValue("email", v)\n}',
+      filename: 'packages/client/src/app/_components/guard-test.tsx',
+      errors: 1
+    },
+    {
+      // setValue → watch の順でも検出(後方に出現した側を報告)
+      code: 'import { useForm } from "react-hook-form"\nfunction F() {\n  const { watch, setValue } = useForm()\n  setValue("email", 1)\n  watch("email")\n}',
+      filename: 'packages/client/src/app/signup/page.tsx',
+      errors: 1
+    },
+    {
+      code: 'import { useForm } from "react-hook-form"\nfunction F() {\n  const { watch, setValue } = useForm()\n  watch("email")\n  watch("name")\n  setValue("email", 1)\n  setValue("name", 2)\n}',
+      filename: 'packages/client/src/app/_components/guard-test.tsx',
+      errors: 2
+    }
+  ]
+})
+
+tester.run('coding-style/no-form-state-duplication', noFormStateDuplicationRule, {
+  valid: [
+    {
+      // 対象外: react-hook-form を import しない file
+      code: 'const [open, setOpen] = useState(false)',
+      filename: 'packages/client/src/app/_components/button.tsx'
+    },
+    {
+      // 準拠: form 初期値は defaultValues、useState は object 初期値(UI state)
+      code: 'import { useForm } from "react-hook-form"\nfunction F() {\n  const { register } = useForm({ defaultValues: { email: "" } })\n  const [ui, setUi] = useState({ step: 0 })\n  return register\n}',
+      filename: 'packages/client/src/app/signup/page.tsx'
+    },
+    {
+      // 対象外: 初期値が変数参照
+      code: 'import { useForm } from "react-hook-form"\nfunction F({ initial }) {\n  useForm()\n  const [v] = useState(initial)\n  return v\n}',
+      filename: 'packages/client/src/app/signup/page.tsx'
+    },
+    {
+      // 対象外: 引数なし useState()
+      code: 'import { useForm } from "react-hook-form"\nfunction F() {\n  useForm()\n  const [v] = useState()\n  return v\n}',
+      filename: 'packages/client/src/app/signup/page.tsx'
+    }
+  ],
+  invalid: [
+    {
+      // form field mirror の典型: 空 string 初期値
+      code: 'import { useForm } from "react-hook-form"\nfunction F() {\n  const { register, setValue } = useForm()\n  const [name, setName] = useState("")\n  return [register, setValue, name, setName]\n}',
+      filename: 'packages/client/src/app/signup/page.tsx',
+      errors: 1
+    },
+    {
+      code: 'import { useForm } from "react-hook-form"\nfunction F() {\n  useForm()\n  const [count, setCount] = useState(0)\n  return [count, setCount]\n}',
+      filename: 'packages/client/src/app/_components/guard-test.tsx',
+      errors: 1
+    },
+    {
+      // checkbox collection を useState で二重管理する疑い
+      code: 'import { useForm } from "react-hook-form"\nfunction F() {\n  useForm()\n  const [tags, setTags] = useState([])\n  return [tags, setTags]\n}',
+      filename: 'packages/client/src/app/signup/page.tsx',
+      errors: 1
+    }
+  ]
+})
+
+tester.run('coding-style/no-manual-form-reset', noManualFormResetRule, {
+  valid: [
+    {
+      // 準拠: reset を呼ばず key 更新で再マウントする運用
+      code: 'import { useForm } from "react-hook-form"\nfunction F() {\n  const { register } = useForm()\n  return register\n}',
+      filename: 'packages/client/src/app/signup/page.tsx'
+    },
+    {
+      // 対象外: 引数付き(部分 reset)は component remount 方針と衝突しない
+      code: 'import { useForm } from "react-hook-form"\nfunction F() {\n  const { reset } = useForm()\n  reset({ email: true })\n}',
+      filename: 'packages/client/src/app/signup/page.tsx'
+    },
+    {
+      // 対象外: useForm 由来でない reset 識別子
+      code: 'import { useForm } from "react-hook-form"\nfunction F() {\n  useForm()\n  reset()\n}',
+      filename: 'packages/client/src/app/signup/page.tsx'
+    },
+    {
+      // 対象外: client 固有 rule は client のみに適用
+      code: 'import { useForm } from "react-hook-form"\nfunction F() {\n  const { reset } = useForm()\n  reset()\n}',
+      filename: 'packages/spa/app/routes/users.tsx'
+    }
+  ],
+  invalid: [
+    {
+      //  destructuring 由来の reset() 手動呼び出し
+      code: 'import { useForm } from "react-hook-form"\nfunction F() {\n  const { reset } = useForm()\n  reset()\n}',
+      filename: 'packages/client/src/app/signup/page.tsx',
+      errors: 1
+    },
+    {
+      // formApi member 経由の reset()
+      code: 'import { useForm } from "react-hook-form"\nfunction F() {\n  const form = useForm()\n  form.reset()\n}',
+      filename: 'packages/client/src/app/signup/page.tsx',
+      errors: 1
+    },
+    {
+      // 別名 destructuring も追跡
+      code: 'import { useForm } from "react-hook-form"\nfunction F() {\n  const { reset: clearForm } = useForm()\n  clearForm()\n}',
+      filename: 'packages/client/src/app/_components/guard-test.tsx',
       errors: 1
     }
   ]

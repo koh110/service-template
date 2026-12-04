@@ -18,6 +18,9 @@ import { noApiCallInUseEffectRule } from './rules/no-api-call-in-use-effect.ts'
 import { noMemoizationHooksRule } from './rules/no-memoization-hooks.ts'
 import { noServerActionFormsRule } from './rules/no-server-action-forms.ts'
 import { noTsNodeLoaderRule } from './rules/no-ts-node-loader.ts'
+import { noRhfManualSyncRule } from './rules/no-rhf-manual-sync.ts'
+import { noFormStateDuplicationRule } from './rules/no-form-state-duplication.ts'
+import { noManualFormResetRule } from './rules/no-manual-form-reset.ts'
 
 const plugin: Plugin = {
   meta: {
@@ -37,7 +40,10 @@ const plugin: Plugin = {
     'no-memoization-hooks': noMemoizationHooksRule,
     'no-api-call-in-use-effect': noApiCallInUseEffectRule,
     'no-server-action-forms': noServerActionFormsRule,
-    'no-ts-node-loader': noTsNodeLoaderRule
+    'no-ts-node-loader': noTsNodeLoaderRule,
+    'no-rhf-manual-sync': noRhfManualSyncRule,
+    'no-form-state-duplication': noFormStateDuplicationRule,
+    'no-manual-form-reset': noManualFormResetRule
   }
 }
 

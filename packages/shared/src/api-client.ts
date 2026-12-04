@@ -21,20 +21,11 @@ export type ClientResponse<R> =
   | TypedResponse<R>
   | { status: Exclude<HttpStatus, StatusNumKeys<R>>; body: string }
 
-export type HttpMethod =
-  | 'get'
-  | 'post'
-  | 'put'
-  | 'delete'
-  | 'options'
-  | 'head'
-  | 'patch'
-  | 'trace'
+export type HttpMethod = 'get' | 'post' | 'put' | 'delete' | 'options' | 'head' | 'patch' | 'trace'
 
-type OptionsFor<
-  T extends keyof schema.paths,
-  K extends HttpMethod
-> = Parameters<typeof createFetchOptions<T, K>>[0]
+type OptionsFor<T extends keyof schema.paths, K extends HttpMethod> = Parameters<
+  typeof createFetchOptions<T, K>
+>[0]
 
 type ExtractQuery<Op> = Op extends {
   parameters: { query?: infer Q }
@@ -42,33 +33,22 @@ type ExtractQuery<Op> = Op extends {
   ? NonNullable<Q>
   : never
 
-type QueryType<
-  T extends keyof schema.paths,
-  K extends HttpMethod
-> = K extends keyof schema.paths[T] ? ExtractQuery<schema.paths[T][K]> : never
+type QueryType<T extends keyof schema.paths, K extends HttpMethod> = K extends keyof schema.paths[T]
+  ? ExtractQuery<schema.paths[T][K]>
+  : never
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null
 }
 
-export async function client<
-  T extends keyof schema.paths,
-  K extends HttpMethod
->(
+export async function client<T extends keyof schema.paths, K extends HttpMethod>(
   url: string,
   options: OptionsFor<T, K> & {
-    appendQuery?: (
-      urlSearchParams: URLSearchParams,
-      query: QueryType<T, K>
-    ) => URLSearchParams
+    appendQuery?: (urlSearchParams: URLSearchParams, query: QueryType<T, K>) => URLSearchParams
   },
   _init?: RequestInit
 ): Promise<
-  Prettify<
-    ClientResponse<
-      schema.paths[T][K] extends { responses: infer R } ? R : never
-    >
-  >
+  Prettify<ClientResponse<schema.paths[T][K] extends { responses: infer R } ? R : never>>
 > {
   const _options = options
   const init: Parameters<typeof fetch>[1] = {
@@ -114,10 +94,7 @@ export async function client<
   let _url = url
   if (_options.appendQuery && hasQuery(_options)) {
     const urlSearchParams = new URLSearchParams()
-    const sp = _options.appendQuery(
-      urlSearchParams,
-      _options.parameters.query
-    )
+    const sp = _options.appendQuery(urlSearchParams, _options.parameters.query)
     const qs = sp.toString()
     if (qs) {
       _url = `${url}${url.includes('?') ? '&' : '?'}${qs}`
@@ -147,10 +124,7 @@ export async function client<
   } as Prettify<ClientResponse<Res>>
 }
 
-export function createFetchOptions<
-  T extends keyof schema.paths,
-  K extends HttpMethod
->(
+export function createFetchOptions<T extends keyof schema.paths, K extends HttpMethod>(
   options: {
     path: T
     method: K
@@ -169,10 +143,12 @@ export function createFetchOptions<
 type APIResultBase<
   ClientFn extends (...args: never[]) => unknown,
   SuccessStatus extends number,
-  APIResponse extends { status: number; body: unknown } =
-    Awaited<ReturnType<ClientFn>> extends { status: number; body: unknown }
-      ? Awaited<ReturnType<ClientFn>>
-      : never
+  APIResponse extends { status: number; body: unknown } = Awaited<ReturnType<ClientFn>> extends {
+    status: number
+    body: unknown
+  }
+    ? Awaited<ReturnType<ClientFn>>
+    : never
 > = Result<
   Extract<APIResponse, { status: SuccessStatus }>['body'],
   | Extract<

@@ -38,7 +38,8 @@ const compliant = fixture('compliant', {
   }),
   'packages/spa/package.json': JSON.stringify({
     devDependencies: { '@types/node': '^26.9.0', typescript: '^7.1.0' }
-  })
+  }),
+  'package-lock.json': JSON.stringify({ name: 'fixture', lockfileVersion: 3 })
 })
 
 test('SOT と mirror が一致する構成では findings 0', () => {
@@ -62,15 +63,17 @@ const drifted = fixture('drifted', {
     '    steps:',
     '      - uses: actions/setup-node@sha # v4.4.0',
     '        with:',
-    '          node-version: ${{ matrix.node-version }}'
+    '          node-version: ${{ matrix.node-version }}',
+    '      - run: pnpm install'
   ].join('\n'),
-  'packages/api/Dockerfile': 'FROM node:24.22.1 AS builder\n',
+  'packages/api/Dockerfile': 'FROM node:24.22.1 AS builder\nRUN yarn run build\n',
   'packages/api/package.json': JSON.stringify({
     devDependencies: { '@types/node': '^25.9.5', typescript: '^7.0.2' }
   }),
   'packages/spa/package.json': JSON.stringify({
     devDependencies: { typescript: '^6.0.3' }
-  })
+  }),
+  'package-lock.json': JSON.stringify({ name: 'fixture', lockfileVersion: 2 })
 })
 
 test('CI / Docker / .node-version / @types/node / TypeScript drift を検出する', () => {
@@ -78,7 +81,7 @@ test('CI / Docker / .node-version / @types/node / TypeScript drift を検出す�
   const messages = result.findings.map((f) => {
     return `${f.file}: ${f.message}`
   })
-  assert.equal(result.findings.length, 5)
+  assert.equal(result.findings.length, 8)
   assert.equal(result.exitCode, 1)
   assert.ok(
     messages.some((m) => {
@@ -107,6 +110,21 @@ test('CI / Docker / .node-version / @types/node / TypeScript drift を検出す�
         m.includes('6') &&
         m.includes('packages/spa/package.json')
       )
+    })
+  )
+  assert.ok(
+    messages.some((m) => {
+      return m.includes('lockfileVersion mismatch') && m.includes('lockfileVersion 3')
+    })
+  )
+  assert.ok(
+    messages.some((m) => {
+      return m.includes('.github/workflows/ci.yml:10') && m.includes('pnpm install')
+    })
+  )
+  assert.ok(
+    messages.some((m) => {
+      return m.includes('packages/api/Dockerfile:2') && m.includes('yarn run')
     })
   )
 })

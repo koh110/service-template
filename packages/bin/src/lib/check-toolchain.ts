@@ -47,6 +47,38 @@ type RootPackageJson = {
   packageManager?: string
 }
 
+type LockFile = {
+  lockfileVersion?: number
+}
+
+// lockfileVersion と npm major の対応は npm の release fact に基づく:
+// v1: npm 5-6 / v2: npm 7-8 / v3: npm 9 以降 (npm 11 でも 3)。
+function expectedLockfileVersion(npmMajor: number): number {
+  if (npmMajor <= 6) {
+    return 1
+  }
+  if (npmMajor <= 8) {
+    return 2
+  }
+  return 3
+}
+
+// packageManager が npm なのに CI / Dockerfile で他 package manager の command を
+// 使う構成を検出する (#45「CI / Docker で利用する npm command」の検査)。
+const foreignPackageManagerPattern = /\b(pnpm|yarn|bun)\s+(install|run|add|ci|exec|dlx)\b/
+
+function foreignPackageManagerLines(text: string): { raw: string; line: number }[] {
+  const found: { raw: string; line: number }[] = []
+  const lines = text.split('\n')
+  for (let i = 0; i < lines.length; i++) {
+    const m = lines[i]?.match(foreignPackageManagerPattern)
+    if (m) {
+      found.push({ raw: m[0] ?? '', line: i + 1 })
+    }
+  }
+  return found
+}
+
 type WorkspacePackageJson = {
   dependencies?: Record<string, string>
   devDependencies?: Record<string, string>
@@ -94,6 +126,65 @@ export function checkToolchain(repoRoot: string): {
       file: 'package.json',
       message: 'packageManager 未定義: npm version を明示してください (例 "npm@11.20.0")'
     })
+  }
+
+  // lockfileVersion 整合と package manager command 使用 (Node major とは独立)
+  if (rootPkg.packageManager) {
+    const pmMatch = rootPkg.packageManager.match(/^npm@(\d+)/)
+    if (!pmMatch) {
+      findings.push({
+        file: 'package.json',
+        message: `packageManager が npm 形式で宣言されていない: ${rootPkg.packageManager} (この checker は npm 宣言のみ検査)`
+      })
+    } else {
+      const npmMajor = Number(pmMatch[1])
+      const expectedLock = expectedLockfileVersion(npmMajor)
+      const lockPath = join(repoRoot, 'package-lock.json')
+      if (!existsSync(lockPath)) {
+        findings.push({
+          file: 'package-lock.json',
+          message: 'package-lock.json が見つからない: lockfileVersion 検査を実行できない'
+        })
+      } else {
+        const lock: LockFile = JSON.parse(readFileSync(lockPath, 'utf8'))
+        if (lock.lockfileVersion !== expectedLock) {
+          findings.push({
+            file: 'package-lock.json',
+            message: `lockfileVersion mismatch: ${String(lock.lockfileVersion)} (packageManager ${rootPkg.packageManager} は lockfileVersion ${String(expectedLock)} を生成する)`
+          })
+        }
+      }
+    }
+
+    const scanTargets: string[] = []
+    const pmWorkflowsDir = join(repoRoot, '.github', 'workflows')
+    if (existsSync(pmWorkflowsDir)) {
+      for (const name of readdirSync(pmWorkflowsDir)) {
+        if (/\.(ya?ml)$/.test(name)) {
+          scanTargets.push(join(pmWorkflowsDir, name))
+        }
+      }
+    }
+    for (const entry of readdirSync(repoRoot)) {
+      if (/^Dockerfile/.test(entry)) {
+        scanTargets.push(join(repoRoot, entry))
+      }
+    }
+    for (const { file } of workspacePackageJsons(repoRoot)) {
+      const dockerfilePath = file.replace(/package\.json$/, 'Dockerfile')
+      if (existsSync(dockerfilePath)) {
+        scanTargets.push(dockerfilePath)
+      }
+    }
+    for (const abs of scanTargets) {
+      const relFile = abs.slice(repoRoot.length + 1)
+      for (const { raw, line } of foreignPackageManagerLines(readFileSync(abs, 'utf8'))) {
+        findings.push({
+          file: `${relFile}:${line}`,
+          message: `packageManager は npm 宣言だが npm 以外のコマンドを使用: ${raw}`
+        })
+      }
+    }
   }
 
   const major = enginesNode ? majorOf(enginesNode) : undefined

@@ -38,6 +38,7 @@
     "db-generate": "prisma generate",
     "db-migrate": "./bin/env.sh prisma migrate dev",
     "db-migrate:deploy": "prisma migrate deploy",
+    "db-validate": "prisma validate",
     "format-db": "prisma format",
     "test": "",
     "typecheck-bin": "tsc --noEmit -p tsconfig.bin.json",

@@ -4,18 +4,20 @@
 
 ## 対象ツール（job: `static-analysis.yml`）
 
-| ツール | 用途 |
-|---|---|
-| actionlint | GitHub Actions workflow の validate(shell は shellcheck 連携) |
-| zizmor | workflow の security audit |
-| knip | 未使用 file/export/dependency の検出(monorepo workspaces) |
-| shellcheck | repository 内の `.sh` |
-| hadolint | 各 package の Dockerfile |
-| gitleaks | credential リーク検出(sample 混入防止) |
-| toolchain checker (packages/bin, `npm run static-analysis:toolchain`) | toolchain version の mirror drift 検出 |
-| workspace quality checker (packages/bin, `npm run static-analysis:workspace-quality`) | workspace の required quality script 欠落・no-op・CI coverage 欠落の検出 (policy/workspace-quality.json が required を宣言) |
-| ci triggers checker (packages/bin, `npm run static-analysis:ci-triggers`) | package CI の `x-ci-triggers` 宣言と `paths:` filter の整合(依存 graph・repository input) |
-| suppression checker (packages/bin, `npm run static-analysis:suppressions`) | source 内 lint/type suppression の棚卸し(inventory)と、基準外 suppression の検出 |
+| ツール                                                                                          | 用途                                                                                                                        |
+| ----------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| actionlint                                                                                      | GitHub Actions workflow の validate(shell は shellcheck 連携)                                                               |
+| zizmor                                                                                          | workflow の security audit                                                                                                  |
+| knip                                                                                            | 未使用 file/export/dependency の検出(monorepo workspaces)                                                                   |
+| shellcheck                                                                                      | repository 内の `.sh`                                                                                                       |
+| hadolint                                                                                        | 各 package の Dockerfile                                                                                                    |
+| gitleaks                                                                                        | credential リーク検出(sample 混入防止)                                                                                      |
+| toolchain checker (packages/bin, `npm run static-analysis:toolchain`)                           | toolchain version の mirror drift 検出                                                                                      |
+| workspace quality checker (packages/bin, `npm run static-analysis:workspace-quality`)           | workspace の required quality script 欠落・no-op・CI coverage 欠落の検出 (policy/workspace-quality.json が required を宣言) |
+| ci triggers checker (packages/bin, `npm run static-analysis:ci-triggers`)                       | package CI の `x-ci-triggers` 宣言と `paths:` filter の整合(依存 graph・repository input)                                   |
+| suppression checker (packages/bin, `npm run static-analysis:suppressions`)                      | source 内 lint/type suppression の棚卸し(inventory)と、基準外 suppression の検出                                            |
+| migration seed inserts checker (packages/bin, `npm run static-analysis:migration-seed-inserts`) | migration SQL の seed 用 INSERT 検出(job: `static-analysis-db.yml`)                                                         |
+| prisma validate (`npm run db-validate -w shared`)                                               | Prisma schema の validate(job: `static-analysis-db.yml`)                                                                    |
 
 ## toolchain version の source of truth
 
@@ -30,6 +32,14 @@
 - 各 `ci-<pkg>.yml` の `push` と `pull_request` 双方に、workflow 自身(self: CI 変更で CI が走る)、`packages/<pkg>/**`、`packages/<dep>/**`、`repoInputs` の全てを含むこと。
 - `bin` も他の package と同じく `ci-bin.yml` の `x-ci-triggers` 宣言で検査する(tooling workspace だが dedicated package CI を持つ)。`static-analysis.yml` の常時実行 job にも bin tests が走る。
 - 検出は error gate(static-analysis の `ci triggers consistency` job が失敗し merge を止める)。宣言の不整合を検出したら、該当 workflow の宣言 comment か `paths:` を修正して解消する。
+
+## DB migration guards (issue #31)
+
+- migration SQL に seed 用 INSERT を書かない。`check-migration-seed-inserts` は `packages/shared/prisma/migrations/` 配下の `.sql` を走査し、`INSERT INTO` を statement 開始 line で報告する(小文字表記も検出)
+- prisma が table redefinition で生成する一時 table への copy INSERT(同一 line に `INSERT INTO "new_..." SELECT ... FROM ...` の signature)は除外する。複数 line に split された copy INSERT は除外できない
+- 正当な backfill INSERT には file 内へ `-- seed-inserts-allow` comment を置き file ごと skip する。marker の使用は owner 判断
+- schema の妥当性は `prisma validate`(`npm run db-validate -w shared`)を CI(`static-analysis-db.yml`)で検証する
+- 2 job は warn フェーズ。error 転換は「warn / error フェーズ」方針に従い別 PR + owner 承認
 
 ## warn / error フェーズ
 

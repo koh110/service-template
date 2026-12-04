@@ -82,5 +82,13 @@ async function main() {
     process.exitCode = result.exitCode
     return
   }
+  if (positionals[0] === 'check-migration-seed-inserts') {
+    const { checkMigrationSeedInserts, printMigrationSeedFindings } =
+      await import('./lib/check-migration-seed-inserts.ts')
+    const result = checkMigrationSeedInserts(process.cwd())
+    printMigrationSeedFindings(result)
+    process.exitCode = result.exitCode
+    return
+  }
 }
 main().catch(console.error)

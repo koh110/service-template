@@ -45,6 +45,7 @@ jobs:
           node-version: 26.x
       - run: npm ci
       - run: npm run lint -w "$WORKSPACE_NAME"
+      - run: npm run format-check -w "$WORKSPACE_NAME"
   test:
     runs-on: ubuntu-latest
     permissions: {}

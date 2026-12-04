@@ -17,7 +17,11 @@
 - `coding-style/truncate-tables-in-before-all` → `truncateTables()` の呼び出しを `beforeAll` コールバック内に限定する(テストファイルと test helper。詳細は `agents/testing-guidelines.md`)
 - `coding-style/no-mock-in-global-setup` → グローバルテスト setup(`test/setup.ts` / `test/globalSetup.ts`)での `vi.mock()` / `vi.doMock()` 定義を禁止する(個別テストファイル内の `vi.mock` は対象外。詳細は `agents/testing-guidelines.md`)
 
-builtin ルールでは以下を全パッケージに対して error にしている(AGENTS.md の TypeScript / JavaScript Guidelines のうち機械的に検査できるもの)。
+- `coding-style/no-memoization-hooks` → `useMemo` / `useCallback` の呼び出しを warn する(client / spa。AGENTS.md の「パフォーマンスに問題が発生した場合のみ利用を検討」の機械化。例外を使う場合は disable コメントの直前に実測したパフォーマンス問題の理由を書き、`check-suppression-audit`(issue #47)で追跡可能にする)
+- `coding-style/no-api-call-in-use-effect` → `useEffect` の callback 内で既知の API 入口(`fetch` / `client` / `fetcher` / `api.*`)を直接呼ぶことを禁止する(client / spa)。GET は Server Actions、変更系はイベントハンドラから呼ぶ。API wrapper を追加した場合は rule 内の `API_ENTRY_NAMES` に登録する(未登録 wrapper 経由の呼び出しは検出できない)
+- `coding-style/no-server-action-forms` → `useActionState` の呼び出しと `<form action={...}>`(expression 値)を禁止する(client / spa)。フォームは React Hook Form + イベントハンドラ(agents/react-form.md)。`action="/proxy/..."` のような string literal は plain HTML POST なので対象外
+- `coding-style/no-ts-node-loader` → `ts-node` / `tsx` / `@swc/register` / `esbuild-register` / `@babel/register` の import・require・dynamic import を禁止する(Node.js 実行は strip-types)
+  builtin ルールでは以下を全パッケージに対して error にしている(AGENTS.md の TypeScript / JavaScript Guidelines のうち機械的に検査できるもの)。
 
 - `typescript/no-explicit-any` → `any` を禁止する。抑制してよいのは外部ライブラリの型定義が不完全な場合だけで、disable コメントの直前に理由を書く。それ以外は `unknown` で受けて type guard で絞り込む
 - `typescript/consistent-type-definitions` → `interface` ではなく `type` を使う。module augmentation(`declare module`)の宣言マージのように `interface` でしか書けない箇所だけ、理由を書いて disable する

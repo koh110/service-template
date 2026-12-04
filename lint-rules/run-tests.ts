@@ -15,6 +15,10 @@ import { noWriteInLoopRule } from './rules/no-write-in-loop.ts'
 import { noVitestImportRule } from './rules/no-vitest-import.ts'
 import { truncateTablesInBeforeAllRule } from './rules/truncate-tables-in-before-all.ts'
 import { noMockInGlobalSetupRule } from './rules/no-mock-in-global-setup.ts'
+import { noMemoizationHooksRule } from './rules/no-memoization-hooks.ts'
+import { noApiCallInUseEffectRule } from './rules/no-api-call-in-use-effect.ts'
+import { noServerActionFormsRule } from './rules/no-server-action-forms.ts'
+import { noTsNodeLoaderRule } from './rules/no-ts-node-loader.ts'
 import { requireReturnResponseRule } from './rules/require-return-response.ts'
 import { noArrowComponentRule } from './rules/no-arrow-component.ts'
 
@@ -457,6 +461,151 @@ tester.run('no-mock-in-global-setup', noMockInGlobalSetupRule, {
       errors: 1
     },
     { code: "vi.doMock('console')", filename: 'packages/api/test/setup.ts', errors: 1 }
+  ]
+})
+
+tester.run('coding-style/no-memoization-hooks', noMemoizationHooksRule, {
+  valid: [
+    {
+      code: 'const value = 1\nconst items = [value].map((item) => item * 2)\nconsole.log(items)',
+      filename: 'packages/client/src/app/_components/guard-test.tsx'
+    },
+    {
+      // client / spa 以外の package は rule 内 gate で対象外
+      code: 'import { useMemo } from "react"\nexport const double = useMemo(() => 2, [])',
+      filename: 'packages/api/src/index.ts'
+    }
+  ],
+  invalid: [
+    {
+      code: 'import { useMemo } from "react"\nconst value = useMemo(() => 1, [])\nconsole.log(value)',
+      filename: 'packages/client/src/app/_components/guard-test.tsx',
+      errors: 1
+    },
+    {
+      code: 'import { useCallback } from "react"\nconst handler = useCallback(() => {}, [])\nconsole.log(handler)',
+      filename: 'packages/spa/app/routes/users.tsx',
+      errors: 1
+    }
+  ]
+})
+
+tester.run('coding-style/no-api-call-in-use-effect', noApiCallInUseEffectRule, {
+  valid: [
+    {
+      // DOM listener の後始末は effect の正当な用途
+      code: 'import { useEffect } from "react"\nuseEffect(() => {\n  const onKey = (event: KeyboardEvent) => {\n    console.log(event.key)\n  }\n  window.addEventListener("keydown", onKey)\n}, [])',
+      filename: 'packages/client/src/app/_components/guard-test.tsx'
+    },
+    {
+      code: 'import { useEffect } from "react"\nuseEffect(() => { console.log("mounted") }, [])',
+      filename: 'packages/client/src/app/_components/guard-test.tsx'
+    },
+    {
+      // effect 外の API 呼び出しは対象外(event handler 経由の正規パターン)
+      code: 'const submit = async () => {\n  const res = await fetch("/proxy/api/users")\n  return res\n}',
+      filename: 'packages/client/src/app/login/page.tsx'
+    },
+    {
+      // client / spa 以外は rule 内 gate で対象外
+      code: 'useEffect(() => { fetch("/internal") }, [])',
+      filename: 'packages/api/src/index.ts'
+    }
+  ],
+  invalid: [
+    {
+      code: 'import { useEffect } from "react"\nuseEffect(() => { fetch("/api/users") }, [])',
+      filename: 'packages/client/src/app/_components/guard-test.tsx',
+      errors: 1
+    },
+    {
+      code: 'import { useEffect } from "react"\nuseEffect(() => { client("/users", "GET") }, [])',
+      filename: 'packages/client/src/app/_components/guard-test.tsx',
+      errors: 1
+    },
+    {
+      // effect 内の local async helper 経由でも API 入口の直接呼び出しなら検出する
+      code: 'import { useEffect } from "react"\nuseEffect(() => {\n  async function load() {\n    await fetcher(getUsers)(1)\n  }\n  load()\n}, [])',
+      filename: 'packages/client/src/app/_components/guard-test.tsx',
+      errors: 1
+    },
+    {
+      code: 'import { useEffect } from "react"\nuseEffect(() => { api.users() }, [])',
+      filename: 'packages/spa/app/routes/users.tsx',
+      errors: 1
+    }
+  ]
+})
+
+tester.run('coding-style/no-server-action-forms', noServerActionFormsRule, {
+  valid: [
+    {
+      // React Hook Form + イベントハンドラは正規パターン
+      code: 'import { useForm } from "react-hook-form"\nfunction SignUpForm() {\n  const { handleSubmit } = useForm()\n  return <form onSubmit={handleSubmit(() => {})}>x</form>\n}',
+      filename: 'packages/client/src/app/_components/guard-test.tsx'
+    },
+    {
+      // action の string literal は plain HTML POST なので現時点の対象外
+      code: 'export const el = <form action="/proxy/users"><input /></form>',
+      filename: 'packages/client/src/app/_components/guard-test.tsx'
+    }
+  ],
+  invalid: [
+    {
+      code: 'const [state, action, isPending] = useActionState(createUser, initialState)',
+      filename: 'packages/client/src/app/signup/page.tsx',
+      errors: 1
+    },
+    {
+      code: 'export const el = <form action={createUserAction}><input /></form>',
+      filename: 'packages/client/src/app/signup/page.tsx',
+      errors: 1
+    },
+    {
+      code: 'const [state, action] = useActionState(searchUsers, initialState)',
+      filename: 'packages/spa/app/routes/users.tsx',
+      errors: 1
+    }
+  ]
+})
+
+tester.run('coding-style/no-ts-node-loader', noTsNodeLoaderRule, {
+  valid: [
+    {
+      code: 'import fs from "node:fs"\nconsole.log(fs)',
+      filename: 'packages/api/src/index.ts'
+    },
+    {
+      code: 'const mod = await import("./local-helper.ts")\nconsole.log(mod)',
+      filename: 'packages/task/src/index.ts'
+    }
+  ],
+  invalid: [
+    {
+      code: 'require("ts-node/register")',
+      filename: 'packages/task/src/index.ts',
+      errors: 1
+    },
+    {
+      code: 'import "tsx"',
+      filename: 'packages/api/src/index.ts',
+      errors: 1
+    },
+    {
+      code: 'import tsNode from "ts-node"',
+      filename: 'packages/bin/src/index.ts',
+      errors: 1
+    },
+    {
+      code: 'const loader = await import("esbuild-register")\nconsole.log(loader)',
+      filename: 'packages/client/src/app/_lib/local.ts',
+      errors: 1
+    },
+    {
+      code: 'require("@swc/register")',
+      filename: 'packages/api/src/index.ts',
+      errors: 1
+    }
   ]
 })
 

@@ -74,5 +74,13 @@ async function main() {
     process.exitCode = result.exitCode
     return
   }
+  if (positionals[0] === 'check-task-structure') {
+    const { checkTaskStructure, printTaskStructureFindings } =
+      await import('./lib/check-task-structure.ts')
+    const result = checkTaskStructure(process.cwd())
+    printTaskStructureFindings(result)
+    process.exitCode = result.exitCode
+    return
+  }
 }
 main().catch(console.error)

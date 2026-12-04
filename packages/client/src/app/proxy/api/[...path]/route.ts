@@ -6,10 +6,7 @@ import { API_URI } from '../../../../config.server'
 import { isLogin } from '../../../_lib/auth.server'
 import { SESSION_COOKIE_NAME } from '../../../_lib/auth/index'
 
-async function handler(
-  request: NextRequest,
-  { params }: { params: Promise<{ path: string[] }> }
-) {
+async function handler(request: NextRequest, { params }: { params: Promise<{ path: string[] }> }) {
   const login = await isLogin()
   const sessionCookie = (await cookies()).get(SESSION_COOKIE_NAME)?.value
   if (!login.ok || !sessionCookie) {

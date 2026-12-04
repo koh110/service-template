@@ -21,9 +21,7 @@ export default function RootLayout({
       <body>
         <Theme accentColor="indigo">
           {header}
-          <main className="flex-grow grid grid-cols-[auto_1fr]">
-            {children}
-          </main>
+          <main className="flex-grow grid grid-cols-[auto_1fr]">{children}</main>
         </Theme>
       </body>
     </html>

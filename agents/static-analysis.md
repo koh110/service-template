@@ -18,6 +18,7 @@
 | suppression checker (packages/bin, `npm run static-analysis:suppressions`)                      | source 内 lint/type suppression の棚卸し(inventory)と、基準外 suppression の検出                                            |
 | migration seed inserts checker (packages/bin, `npm run static-analysis:migration-seed-inserts`) | migration SQL の seed 用 INSERT 検出(job: `static-analysis-db.yml`)                                                         |
 | prisma validate (`npm run db-validate -w shared`)                                               | Prisma schema の validate(job: `static-analysis-db.yml`)                                                                    |
+| seed structure checker (packages/bin, `npm run static-analysis:seed-structure`)                 | seed factory の配置・signature・satisfies・barrel re-export の構造検査(issue #32)                                           |
 
 ## toolchain version の source of truth
 
@@ -40,6 +41,19 @@
 - 正当な backfill INSERT には file 内へ `-- seed-inserts-allow` comment を置き file ごと skip する。marker の使用は owner 判断
 - schema の妥当性は `prisma validate`(`npm run db-validate -w shared`)を CI(`static-analysis-db.yml`)で検証する
 - 2 job は warn フェーズ。error 転換は「warn / error フェーズ」方針に従い別 PR + owner 承認
+
+## seed factory 構造検査(issue #32)
+
+- 対象は `packages/<pkg>/test/seeds/` 配下。directory が無い workspace はスキップする。
+- 検査規則(agents/testing-guidelines.md の seed factory 規約の機械化):
+  - barrel として `index.ts` が存在し、`index.ts` は re-export だけを置く(default export・factory 定義禁止)
+  - seed ファイル(`<table>.ts`)は default export を持たず、`export function` の factory を 1 つ以上持つ
+  - factory の第 1 引数は `seed: Partial<Prisma.$<T>Payload['scalars']>`
+  - 戻り値は `satisfies Omit<Prisma.$<T>Payload['scalars'], 'id'>` を持ち、`<T>` は引数と一致
+  - ファイル名(`<table>`)は factory の `<T>` と一致(モデル 1 つにつき 1 ファイル)
+  - seed ファイルが export する factory 名は `index.ts` から re-export されている
+  - `test/seeds/` 以外の test 補助ファイルに factory pattern(`export function` + `satisfies Omit<Prisma.$<T>Payload['scalars'], 'id'>`)が現れたら配置違反
+- 検出は warn フェーズ(`seed structure (warn)` job + `|| echo` ガード)。error フェーズ化は issue #32 の解消判定と別 PR の承認で行う。
 
 ## warn / error フェーズ
 

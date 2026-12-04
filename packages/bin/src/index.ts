@@ -90,5 +90,13 @@ async function main() {
     process.exitCode = result.exitCode
     return
   }
+  if (positionals[0] === 'check-seed-structure') {
+    const { checkSeedStructure, printSeedStructureFindings } =
+      await import('./lib/check-seed-structure.ts')
+    const result = checkSeedStructure(process.cwd())
+    printSeedStructureFindings(result)
+    process.exitCode = result.exitCode
+    return
+  }
 }
 main().catch(console.error)

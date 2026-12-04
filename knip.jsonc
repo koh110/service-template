@@ -22,8 +22,12 @@
     "packages/client/src/app/_lib/api.ts": ["exports"]
   },
   // ignoreUnresolved は specifier 文字列への一致(regex可)で評価される(knip util/regex.js)。
-  // vitest の path.resolve 指定(setup/globalSetup)と React Router の virtual module 用
-  "ignoreUnresolved": ["/test/(setup|globalSetup)\\.ts", "\\+types/"],
+  "ignoreUnresolved": [
+    // vitest の setup/globalSetup は path.resolve 指定で import graph に現れない
+    "/test/(setup|globalSetup)\\.ts",
+    // React Router の virtual module(+types)はビルド時に解決される
+    "\\+types/"
+  ],
   "workspaces": {
     "packages/shared": {
       // exports map が dist を指すため、build 前（CI の knip job）では entry が自動検出されない。

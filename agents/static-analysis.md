@@ -15,6 +15,7 @@
 | toolchain checker (packages/bin, `npm run static-analysis:toolchain`) | toolchain version の mirror drift 検出 |
 | workspace quality checker (packages/bin, `npm run static-analysis:workspace-quality`) | workspace の required quality script 欠落・no-op・CI coverage 欠落の検出 (policy/workspace-quality.json が required を宣言) |
 | ci triggers checker (packages/bin, `npm run static-analysis:ci-triggers`) | package CI の `x-ci-triggers` 宣言と `paths:` filter の整合(依存 graph・repository input) |
+| suppression checker (packages/bin, `npm run static-analysis:suppressions`) | source 内 lint/type suppression の棚卸し(inventory)と、基準外 suppression の検出 |
 
 ## toolchain version の source of truth
 
@@ -43,6 +44,9 @@
 - 未使用 export・未使用 dependencyの抑制は禁止。fix か backlog への登録で扱う
 - 実行時要求への `ignoreDependencies`(例: generated client に対する `@prisma/client`)は理由コメント付きでのみ認容する
 - gitleaks の allowlist は `.gitleaks.toml` へ理由コメント付きでのみ追加する
+- knip ignore entry と gitleaks allowlist entry の理由 comment 欠落は suppression checker が検出する(entry 直前か同一行の comment を基準)
+- source 内 suppression の基準は line scope(`oxlint-disable-next-line` 等)+ rule 名 + 理由。file scope の disable・rule 名欠落・`@ts-ignore`・理由なき `@ts-expect-error` は suppression checker が findings として報告する
+- 生成物(`src/generated`、`tsp-output`)は生成 tool 由来の suppression があるため scan 対象外。抑制追加時は review 対象
 
 ## config・編集時の実測前提
 
@@ -53,6 +57,7 @@
 ## local 実行コマンド(CI と同じ)
 
 ```sh
+npm run static-analysis:suppressions
 npx knip@6.48.0
 docker run --rm -v "$PWD:/repo" -w /repo rhysd/actionlint:1.7.12
 docker run --rm -v "$PWD:/src:ro" --workdir /src koalaman/shellcheck:v0.11.0 $(git ls-files '*.sh')

@@ -7,6 +7,7 @@
     "env": "node --no-warnings=ExperimentalWarning ./src/index.ts env",
     "docker-compose": "node --no-warnings=ExperimentalWarning ./src/index.ts docker-compose",
     "test": "node --no-warnings=ExperimentalWarning --test src",
+    "typecheck": "tsc --noEmit",
     "format": "vp fmt package.json src --write",
     "format-check": "vp fmt package.json src --check",
     "lint": "vp lint src",

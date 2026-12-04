@@ -1,0 +1,11 @@
+{
+  "$comment": "workspace quality gate policy (issue #44)。workspace 一覧の single source of truth は root package.json の workspaces 定義。このファイルは workspace ごとに required / optional な quality script を宣言する。",
+  "workspaces": {
+    "api": { "kind": "runtime", "required": ["lint", "format-check", "test", "build"] },
+    "bin": { "kind": "tooling", "required": ["lint", "format-check", "test", "typecheck"] },
+    "client": { "kind": "runtime", "required": ["lint", "format-check", "test", "build"] },
+    "shared": { "kind": "runtime", "required": ["lint", "format-check", "build"], "optional": ["test"], "note": "shared の test は未実装 (#31 / #32 領野)。empty string script による silent skip を避け、明示 optional として宣言。test 実装時に required へ移す" },
+    "spa": { "kind": "runtime", "required": ["lint", "format-check", "test", "build"] },
+    "task": { "kind": "runtime", "required": ["lint", "format-check", "test", "build"] }
+  }
+}

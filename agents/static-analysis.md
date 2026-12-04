@@ -13,6 +13,7 @@
 | hadolint | 各 package の Dockerfile |
 | gitleaks | credential リーク検出(sample 混入防止) |
 | toolchain checker (packages/bin, `npm run static-analysis:toolchain`) | toolchain version の mirror drift 検出 |
+| workspace quality checker (packages/bin, `npm run static-analysis:workspace-quality`) | workspace の required quality script 欠落・no-op・CI coverage 欠落の検出 (policy/workspace-quality.json が required を宣言) |
 
 ## toolchain version の source of truth
 

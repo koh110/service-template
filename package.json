@@ -15,6 +15,7 @@
     "test": "npm run test --workspaces --if-present",
     "static-analysis:knip": "npx knip@6.48.0",
     "static-analysis:toolchain": "node --no-warnings=ExperimentalWarning packages/bin/src/index.ts check-toolchain",
+    "static-analysis:workspace-quality": "node --no-warnings=ExperimentalWarning packages/bin/src/index.ts check-workspace-quality",
     "predev:client": "npm run build -w shared",
     "dev:client": "npm run dev -w client",
     "predev:api": "npm run build -w shared",

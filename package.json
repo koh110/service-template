@@ -17,6 +17,7 @@
     "static-analysis:toolchain": "node --no-warnings=ExperimentalWarning packages/bin/src/index.ts check-toolchain",
     "static-analysis:workspace-quality": "node --no-warnings=ExperimentalWarning packages/bin/src/index.ts check-workspace-quality",
     "static-analysis:ci-triggers": "node --no-warnings=ExperimentalWarning packages/bin/src/index.ts check-ci-triggers",
+    "static-analysis:suppressions": "node --no-warnings=ExperimentalWarning packages/bin/src/index.ts check-suppressions",
     "predev:client": "npm run build -w shared",
     "dev:client": "npm run dev -w client",
     "predev:api": "npm run build -w shared",

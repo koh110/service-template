@@ -66,5 +66,13 @@ async function main() {
     process.exitCode = result.exitCode
     return
   }
+  if (positionals[0] === 'check-suppressions') {
+    const { checkSuppressions, printSuppressionFindings } =
+      await import('./lib/check-suppressions.ts')
+    const result = checkSuppressions(process.cwd())
+    printSuppressionFindings(result)
+    process.exitCode = result.exitCode
+    return
+  }
 }
 main().catch(console.error)

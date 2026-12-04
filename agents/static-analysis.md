@@ -14,7 +14,7 @@
 | gitleaks | credential リーク検出(sample 混入防止) |
 | toolchain checker (packages/bin, `npm run static-analysis:toolchain`) | toolchain version の mirror drift 検出 |
 | workspace quality checker (packages/bin, `npm run static-analysis:workspace-quality`) | workspace の required quality script 欠落・no-op・CI coverage 欠落の検出 (policy/workspace-quality.json が required を宣言) |
-| ci triggers checker (packages/bin, `npm run static-analysis:ci-triggers`) | package CI の path filter 整合(依存 graph・repository input) |
+| ci triggers checker (packages/bin, `npm run static-analysis:ci-triggers`) | package CI の `x-ci-triggers` 宣言と `paths:` filter の整合(依存 graph・repository input) |
 
 ## toolchain version の source of truth
 
@@ -24,10 +24,10 @@
 
 ## package CI path filter の整合(issue #36)
 
-- 基準は `policy/ci-triggers.json` が宣言する: package 依存 graph(`packages.<pkg>.deps`)と repository-wide input(`repoInputs`: `package.json` / `package-lock.json` / `.npmrc` / `vite.config.ts` / `lint-rules/**` / `policy/**`)。
+- 基準は各 package CI workflow の `jobs:` 直前の構造化 comment(`# x-ci-triggers: package=<pkg> deps=[...] repoInputs=[...]`)が宣言する(`deps`: package 依存 graph、`repoInputs`: repository-wide input — `package.json` / `package-lock.json` / `.npmrc` / `vite.config.ts` / `lint-rules/**` / `policy/**`)。comment なので Actions runtime / actionlint / zizmor には無視される。packages/ 直下 package は宣言必須・重複禁止、`repoInputs` は全宣言 workflow で一致必須。
 - 依存規則の根拠: `shared` は `api` / `client` / `spa` / `task` から import される(依存方向は AGENTS.md の layer 規則に従う)。依存 package の変更は依存側 package の CI を必ず走らせなければならない。`repoInputs` は全 workspace の gate(npm install・lint rules・vite root config・checker policy)に影響するため各 package CI の paths に必須。
 - 各 `ci-<pkg>.yml` の `push` と `pull_request` 双方に、workflow 自身(self: CI 変更で CI が走る)、`packages/<pkg>/**`、`packages/<dep>/**`、`repoInputs` の全てを含むこと。
-- `bin` は tooling workspace として package CI ではなく `coveredBy` で検査する: 常時実行 workflow(`static-analysis.yml`、paths filter 無し)が `bin` を参照すること(bin tests step)。
+- `bin` も他の package と同じく `ci-bin.yml` の `x-ci-triggers` 宣言で検査する(tooling workspace だが dedicated package CI を持つ)。`static-analysis.yml` の常時実行 job にも bin tests が走る。
 - 検出は warn フェーズで扱い、解消は issue #36 で管理する。
 
 ## warn / error フェーズ

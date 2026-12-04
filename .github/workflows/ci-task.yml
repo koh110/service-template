@@ -28,6 +28,9 @@ on:
 env:
   WORKSPACE_NAME: task
 
+# checker 期待値宣言 (issue #36)。checker 専用で Actions / actionlint は comment を無視する。
+# x-ci-triggers: package=task deps=[shared] repoInputs=[package.json, package-lock.json, .npmrc, vite.config.ts, lint-rules/**, policy/**]
+
 jobs:
   lint:
     runs-on: ubuntu-latest

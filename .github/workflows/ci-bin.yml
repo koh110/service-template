@@ -1,0 +1,40 @@
+name: CI bin
+
+on:
+  push:
+    paths:
+      - 'packages/bin/**'
+      - 'package.json'
+      - 'vite.config.ts'
+      - 'lint-rules/**'
+    branches: [ main ]
+  pull_request:
+    paths:
+      - '.github/workflows/ci-bin.yml'
+      - 'packages/bin/**'
+      - 'package.json'
+      - 'vite.config.ts'
+      - 'lint-rules/**'
+
+env:
+  WORKSPACE_NAME: bin
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    permissions: {}
+    strategy:
+      matrix:
+        node-version: [26.x]
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - name: Use Node.js ${{ matrix.node-version }}
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: ${{ matrix.node-version }}
+      - run: npm ci
+      - run: npm run lint -w "$WORKSPACE_NAME"
+      - run: npm run format-check -w "$WORKSPACE_NAME"
+      - run: npm run test -w "$WORKSPACE_NAME"

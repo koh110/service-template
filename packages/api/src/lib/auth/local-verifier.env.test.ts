@@ -44,8 +44,10 @@ test('APP_ENV=test では valid token から claims を返す', async () => {
 test('APP_ENV=local でも malformed / expired token は拒否する', async () => {
   const verifier = await loadLocalTokenVerifier('local')
   await expect(verifier.verify('not-base64-json!!!')).rejects.toThrow('malformed token')
-  const expired = Buffer.from(JSON.stringify({ sub: 'user-1', exp: Date.now() - 1 }), 'utf-8')
-    .toString('base64url')
+  const expired = Buffer.from(
+    JSON.stringify({ sub: 'user-1', exp: Date.now() - 1 }),
+    'utf-8'
+  ).toString('base64url')
   await expect(verifier.verify(expired)).rejects.toThrow('token expired')
 })
 

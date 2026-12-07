@@ -53,11 +53,11 @@ async function main() {
     process.exitCode = result.exitCode
     return
   }
-  if (positionals[0] === 'check-policy-coverage') {
-    const { checkPolicyCoverage, printPolicyCoverage } =
-      await import('./lib/check-policy-coverage.ts')
-    const result = checkPolicyCoverage(process.cwd())
-    printPolicyCoverage(result)
+  if (positionals[0] === 'check-verify-wiring') {
+    const { checkVerifyWiring, printVerifyWiringFindings } =
+      await import('./lib/check-verify-wiring.ts')
+    const result = checkVerifyWiring(process.cwd())
+    printVerifyWiringFindings(result)
     process.exitCode = result.exitCode
     return
   }

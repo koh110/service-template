@@ -8,19 +8,21 @@
 | ----------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
 | actionlint                                                                                      | GitHub Actions workflow の validate(shell は shellcheck 連携)                                                               |
 | zizmor                                                                                          | workflow の security audit                                                                                                  |
-| [REPO-001] knip                                                                                 | 未使用 file/export/dependency の検出(monorepo workspaces)                                                                   |
+| knip                                                                                            | 未使用 file/export/dependency の検出(monorepo workspaces)                                                                   |
 | shellcheck                                                                                      | repository 内の `.sh`                                                                                                       |
 | hadolint                                                                                        | 各 package の Dockerfile                                                                                                    |
 | gitleaks                                                                                        | credential リーク検出(sample 混入防止)                                                                                      |
-| [TOOL-001] toolchain checker (packages/bin, `npm run static-analysis:toolchain`)                | toolchain version の mirror drift 検出                                                                                      |
-| [QUAL-001] workspace quality checker (packages/bin, `npm run static-analysis:workspace-quality`) | workspace の required quality script 欠落・no-op・CI coverage 欠落の検出 (policy/workspace-quality.json が required を宣言) |
-| [CI-001] ci triggers checker (packages/bin, `npm run static-analysis:ci-triggers`)              | package CI の `x-ci-triggers` 宣言と `paths:` filter の整合(依存 graph・repository input)                                   |
-| [SUP-001] suppression checker (packages/bin, `npm run static-analysis:suppressions`)            | source 内 lint/type suppression の棚卸し(inventory)と、基準外 suppression の検出                                            |
-| [DB-001] migration seed inserts checker (packages/bin, `npm run static-analysis:migration-seed-inserts`) | migration SQL の seed 用 INSERT 検出(job: `static-analysis-db.yml`)                                                         |
-| [TASK-001] task structure checker (packages/bin, `npm run static-analysis:task-structure`) | task command・directory・lazy import の構造整合検査                                                          |
+| toolchain checker (packages/bin, `npm run static-analysis:toolchain`)                           | toolchain version の mirror drift 検出                                                                                      |
+| workspace quality checker (packages/bin, `npm run static-analysis:workspace-quality`)           | workspace の required quality script 欠落・no-op・CI coverage 欠落の検出 (policy/workspace-quality.json が required を宣言) |
+| ci triggers checker (packages/bin, `npm run static-analysis:ci-triggers`)                       | package CI の `x-ci-triggers` 宣言と `paths:` filter の整合(依存 graph・repository input)                                   |
+| suppression checker (packages/bin, `npm run static-analysis:suppressions`)                      | source 内 lint/type suppression の棚卸し(inventory)と、基準外 suppression の検出                                            |
+| migration seed inserts checker (packages/bin, `npm run static-analysis:migration-seed-inserts`) | migration SQL の seed 用 INSERT 検出(job: `static-analysis-db.yml`)                                                         |
+| task structure checker (packages/bin, `npm run static-analysis:task-structure`) | task command・directory・lazy import の構造整合検査                                                          |
 | prisma validate (`npm run db-validate -w shared`)                                               | Prisma schema の validate(job: `static-analysis-db.yml`)                                                                    |
-| [TEST-001] seed structure checker (packages/bin, `npm run static-analysis:seed-structure`)      | seed factory の配置・signature・satisfies・barrel re-export の構造検査(issue #32)                                           |
-| [POLICY-001] policy coverage checker (packages/bin, `npm run static-analysis:policy-coverage`)  | `AGENTS.md` / `agents/*.md` と executable policy catalog の対応検査                                                         |
+| seed structure checker (packages/bin, `npm run static-analysis:seed-structure`)                 | seed factory の配置・signature・satisfies・barrel re-export の構造検査(issue #32)                                           |
+| verify wiring checker (packages/bin, `npm run static-analysis:verify-wiring`) | `npm run verify` が lint / lint rule tests / 全 static-analysis script を実行することを検査 |
+
+`verify wiring` は実行scriptの到達性だけを検査し、自然言語の規約文をIDや `human-only` 注釈へ分類しない。規約文の意味・適用範囲・人間判断の要否は通常のレビューで扱う。
 
 ## toolchain version の source of truth
 

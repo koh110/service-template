@@ -59,6 +59,6 @@ Hono のルーティングはパスパラメータを `:id` で表す(例: `/api
 
 `lint-rules/`(プラグイン名 `api-contract`)が以下を強制する。
 
-- [API-001] `api-contract/require-validator-return-type` → 「ルーティング型安全化の3点セット」の3(validator の戻り値型注釈)。既知の限界: `fn` が named function への参照のみの場合は検出対象外なので、宣言側で戻り値型注釈を付けること
-- [API-003] `api-contract/require-httpexception-res` → 「既知の罠: `cause` では拡張フィールドが届かない」
-- [API-002] `api-contract/require-validator-for-param-query` → validator を経由しない `req.param()`/`req.query()` の直接呼び出し禁止
+- `api-contract/require-validator-return-type` → 「ルーティング型安全化の3点セット」の3(validator の戻り値型注釈)。既知の限界: `fn` が named function への参照のみの場合は検出対象外なので、宣言側で戻り値型注釈を付けること
+- `api-contract/require-httpexception-res` → 「既知の罠: `cause` では拡張フィールドが届かない」
+- `api-contract/require-validator-for-param-query` → validator を経由しない `req.param()`/`req.query()` の直接呼び出し禁止

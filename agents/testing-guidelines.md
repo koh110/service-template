@@ -4,7 +4,7 @@
 
 ## import 元
 
-- [TEST-002] テストコードは `vitest` ではなく `vite-plus/test`(`TestProject` 等の型は `vite-plus/test/node`)から import する。vp は vitest 互換のテストランナーを内部に持つが `vitest` パッケージ自体には依存しないため `node_modules` に実体がなく、`vitest` を devDependency として追加すると vp 内部バージョンとの二重管理・ズレが生じる。`vitest` 直接 import は `coding-style/no-vitest-import`(`vite.config.ts` の `lint.overrides`。テストファイルと `test/` helper に適用)で機械的に error 化済み
+- テストコードは `vitest` ではなく `vite-plus/test`(`TestProject` 等の型は `vite-plus/test/node`)から import する。vp は vitest 互換のテストランナーを内部に持つが `vitest` パッケージ自体には依存しないため `node_modules` に実体がなく、`vitest` を devDependency として追加すると vp 内部バージョンとの二重管理・ズレが生じる。`vitest` 直接 import は `coding-style/no-vitest-import`(`vite.config.ts` の `lint.overrides`。テストファイルと `test/` helper に適用)で機械的に error 化済み
 
 ## 並列実行への耐性
 
@@ -15,8 +15,8 @@ DB を使うテストは vitest の worker 単位で並列実行される(`VITES
 - 件数(`count` / `length`)を assertion に使わない(他のテストが作ったデータが残っていると期待値が変わる。`prefix` で絞り込んだ上で個別の値を検証する)
 - `describe` を使わない(共通の `beforeEach` / `beforeAll` スコープを作る誘因になり、上記の共有 seed 問題を招きやすいため。フラットな `test()` を使う)
   - この規約は `vite.config.ts` の `lint.overrides`(`*.test.ts` に対して `no-restricted-imports` で `vite-plus/test` からの `describe` import を error にする)で機械的に強制している
-- [TEST-003] `truncateTables` は `beforeAll` のコールバック内でのみ呼ぶ(`beforeEach` 等で呼ぶと、同一 worker 内で並行実行される他テストのデータまで消してしまう)。呼び出し位置の制限は `coding-style/truncate-tables-in-before-all` で機械的に error 化済み
-- [TEST-004] グローバルな setup(`setupFiles` の `test/setup.ts`、`globalSetup` の `test/globalSetup.ts` 等)でモジュールをモックしない。全テストに効くモックは依存関係を見えなくし、特定のテストで実物が必要になったときに外しにくい。共有したいモックは mock factory 関数(`vi.mock` に渡すコールバック)を export し、各テストファイル側で個別に `vi.mock` を呼ぶ。global setup での `vi.mock` 定義は `coding-style/no-mock-in-global-setup` で機械的に禁止済み(個別テストファイル内の `vi.mock` は規約どおりの書き方のため対象外)
+- `truncateTables` は `beforeAll` のコールバック内でのみ呼ぶ(`beforeEach` 等で呼ぶと、同一 worker 内で並行実行される他テストのデータまで消してしまう)。呼び出し位置の制限は `coding-style/truncate-tables-in-before-all` で機械的に error 化済み
+- グローバルな setup(`setupFiles` の `test/setup.ts`、`globalSetup` の `test/globalSetup.ts` 等)でモジュールをモックしない。全テストに効くモックは依存関係を見えなくし、特定のテストで実物が必要になったときに外しにくい。共有したいモックは mock factory 関数(`vi.mock` に渡すコールバック)を export し、各テストファイル側で個別に `vi.mock` を呼ぶ。global setup での `vi.mock` 定義は `coding-style/no-mock-in-global-setup` で機械的に禁止済み(個別テストファイル内の `vi.mock` は規約どおりの書き方のため対象外)
 - pagination の検証のためだけに大量データを投入しない(実行コストが増えるだけでなく、他テストとのデータ競合リスクも増える。境界値(0件/1件/上限+1件など)を少数のデータで検証する)
 
 ## 固定 unique 値を使わざるを得ない場合
@@ -28,7 +28,7 @@ await dbClient.xxx.deleteMany({ where: { key: { notIn: desiredKeys } } })
 await dbClient.xxx.createMany({ data: desiredRows, skipDuplicates: true })
 ```
 
-## seed factory 規約 [TEST-001]
+## seed factory 規約
 
 DB モデル 1 つにつき `test/seeds/<table>.ts` を 1 ファイル用意し、`test/seeds/index.ts` から barrel export する。
 

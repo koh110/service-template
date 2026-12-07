@@ -53,6 +53,14 @@ async function main() {
     process.exitCode = result.exitCode
     return
   }
+  if (positionals[0] === 'check-policy-coverage') {
+    const { checkPolicyCoverage, printPolicyCoverage } =
+      await import('./lib/check-policy-coverage.ts')
+    const result = checkPolicyCoverage(process.cwd())
+    printPolicyCoverage(result)
+    process.exitCode = result.exitCode
+    return
+  }
   if (positionals[0] === 'docker-compose') {
     const rawArgs = argsFrom(1)
     const { runDockerCompose } = await import('./lib/docker-compose.ts')

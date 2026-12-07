@@ -10,6 +10,42 @@ permissions:
   contents: read
 
 jobs:
+  verify:
+    name: npm run verify
+    runs-on: ubuntu-latest
+    permissions: {}
+    timeout-minutes: 60
+    services:
+      postgres:
+        image: postgres:17@sha256:97fb53376be3e4fb1a8a61421daa69dcc3bf2fa39bda3259f5245f9a455af1a9
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: test_password
+          POSTGRES_DB: test_app
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+        ports:
+          - 5432:5432
+    env:
+      TEST_DB_HOST: localhost
+      TEST_DB_USER: postgres
+      TEST_DB_PASSWORD: test_password
+      TEST_DB_PORT: 5432
+      TEST_DB_ROOT_DATABASE_NAME: test_app
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - name: Use Node.js
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 26.x
+      - run: npm ci
+      - run: npm run verify
+
   actionlint:
     name: actionlint (warn)
     runs-on: ubuntu-latest

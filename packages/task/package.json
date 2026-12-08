@@ -21,7 +21,7 @@
     "@prisma/adapter-pg": "^7.9.1"
   },
   "devDependencies": {
-    "@types/node": "^26.6.7",
+    "@types/node": "^26.6.11",
     "concurrently": "^10.0.5",
     "typescript": "^7.0.2"
   }

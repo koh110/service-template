@@ -54,7 +54,7 @@
     "prisma": "^7.9.1"
   },
   "devDependencies": {
-    "@types/node": "^26.6.7",
+    "@types/node": "^26.6.11",
     "@typespec/compiler": "^1.18.0",
     "@typespec/http": "^1.18.0",
     "@typespec/openapi": "^1.18.0",

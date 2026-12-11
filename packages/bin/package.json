@@ -14,7 +14,7 @@
     "lint-fix": "vp lint src --fix"
   },
   "devDependencies": {
-    "@types/node": "^26.6.11",
+    "@types/node": "^26.6.10",
     "typescript": "^7.0.2"
   }
 }

@@ -29,7 +29,7 @@
     "middleware": "DOCKER_HOST_IP=$(hostname -I 2>/dev/null | awk '{print $1}') docker compose up"
   },
   "dependencies": {
-    "vite-plus": "1.8.0"
+    "vite-plus": "1.9.0"
   },
   "devDependencies": {
     "happy-dom": "^21.0.4"

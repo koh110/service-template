@@ -22,7 +22,7 @@
   },
   "devDependencies": {
     "@types/node": "^26.6.11",
-    "concurrently": "^10.0.5",
+    "concurrently": "^10.1.0",
     "prisma": "^7.9.1",
     "typescript": "^7.0.2"
   }

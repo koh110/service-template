@@ -11,7 +11,7 @@ export default defineConfig(({ mode }) => {
       // https://viteplus.dev/guide/vitest-v5#remove-unneeded-compatibility-settings
       // https://vitest.dev/guide/migration/#clearmocks-is-enabled-by-default
       clearMocks: false,
-      environment: 'happy-dom',
+      environment: 'jsdom',
       exclude: ['**/node_modules/**', '**/dist/**', '**/.react-router/**']
     }
   }

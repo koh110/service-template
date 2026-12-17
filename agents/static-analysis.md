@@ -24,6 +24,10 @@
 
 `verify wiring` は実行scriptの到達性だけを検査し、自然言語の規約文をIDや `human-only` 注釈へ分類しない。規約文の意味・適用範囲・人間判断の要否は通常のレビューで扱う。
 
+## ツールの導入とバージョン pin
+
+- Node 製のツール(knip)は root `package.json` の `devDependencies` に exact version で宣言し、`package-lock.json` で固定する。script と CI は導入済みの binary を呼び(`npm run static-analysis:knip`)、`npx <tool>@<version>` で実行時に取得しない(取得物が lockfile の integrity 検証と Dependabot の更新対象から外れ、version の記述が package.json・workflow・docs に分散するため)
+
 ## toolchain version の source of truth
 
 - toolchain version の source of truth は root package.json の `engines.node` / `packageManager` の 1 箇所。
@@ -86,7 +90,7 @@
 
 ```sh
 npm run static-analysis:suppressions
-npx knip@6.48.0
+npm run static-analysis:knip
 docker run --rm -v "$PWD:/repo" -w /repo rhysd/actionlint:1.7.12
 docker run --rm -v "$PWD:/src:ro" --workdir /src koalaman/shellcheck:v0.11.0 $(git ls-files '*.sh')
 docker run --rm -v "$PWD:/src:ro" --workdir /src hadolint/hadolint:v2.15.1-alpine hadolint $(git ls-files '*Dockerfile*')

@@ -91,7 +91,7 @@ jobs:
         with:
           node-version: 26.x
       - run: npm ci
-      - run: npx knip@6.48.0
+      - run: npm run static-analysis:knip
 
   shellcheck:
     name: shellcheck (warn)

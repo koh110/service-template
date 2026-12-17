@@ -10,7 +10,7 @@
     "format": "npm run format --workspaces --if-present",
     "format:check": "npm run format-check --workspaces --if-present",
     "test": "npm run test --workspaces --if-present",
-    "static-analysis:knip": "npx knip@6.48.0",
+    "static-analysis:knip": "knip",
     "static-analysis:toolchain": "node --no-warnings=ExperimentalWarning packages/bin/src/index.ts check-toolchain",
     "static-analysis:workspace-quality": "node --no-warnings=ExperimentalWarning packages/bin/src/index.ts check-workspace-quality",
     "static-analysis:ci-triggers": "node --no-warnings=ExperimentalWarning packages/bin/src/index.ts check-ci-triggers",
@@ -32,7 +32,8 @@
     "vite-plus": "1.10.0"
   },
   "devDependencies": {
-    "happy-dom": "^21.0.4"
+    "happy-dom": "^21.0.4",
+    "knip": "6.48.0"
   },
   "overrides": {
     "@prisma/config": {

@@ -24,10 +24,6 @@
 
 `verify wiring` は実行scriptの到達性だけを検査し、自然言語の規約文をIDや `human-only` 注釈へ分類しない。規約文の意味・適用範囲・人間判断の要否は通常のレビューで扱う。
 
-## ツールの導入とバージョン pin
-
-- Node 製のツール(knip)は root `package.json` の `devDependencies` に exact version で宣言し、`package-lock.json` で固定する。script と CI は導入済みの binary を呼び(`npm run static-analysis:knip`)、`npx <tool>@<version>` で実行時に取得しない(取得物が lockfile の integrity 検証と Dependabot の更新対象から外れ、version の記述が package.json・workflow・docs に分散するため)
-
 ## toolchain version の source of truth
 
 - toolchain version の source of truth は root package.json の `engines.node` / `packageManager` の 1 箇所。
@@ -62,13 +58,6 @@
   - seed ファイルが export する factory 名は `index.ts` から re-export されている
   - `test/seeds/` 以外の test 補助ファイルに factory pattern(`export function` + `satisfies Omit<Prisma.$<T>Payload['scalars'], 'id'>`)が現れたら配置違反
 - 検出は warn フェーズ(`seed structure (warn)` job + `|| echo` ガード)。error フェーズ化は issue #32 の解消判定と別 PR の承認で行う。
-
-## warn / error フェーズ
-
-- 新規導入ツールは warn フェーズ(`continue-on-error: true`)で開始する。検出は CI ログへ出るが merge を止めない
-- exit code で検出を表現するツールは、warn フェーズでは step で `|| echo "::warning::..."` ガードを併用し、検出が check failure として merge を止めないこと。ガード除去が error フェーズへの転換
-- error フェーズへの転換はツール単位で別 PR ごとに行い、`continue-on-error` を削除する変更には owner の承認が要る
-- 未抑制の検出は tracking issue (#86) の backlog へ登録して扱い、本ファイルに一覧を残さない
 
 ## suppression
 

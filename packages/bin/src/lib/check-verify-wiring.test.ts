@@ -40,7 +40,7 @@ test('verify wiring covers lint, custom lint tests, and every static-analysis sc
     'verify:cycle': 'npm run verify:quality',
     lint: 'vp lint .',
     'test-lint-rules': 'node lint-rules/run-tests.ts',
-    'static-analysis:knip': 'npx knip',
+    'static-analysis:knip': 'knip',
     'static-analysis:toolchain': 'node packages/bin/src/index.ts check-toolchain',
     'static-analysis:verify-wiring': 'node packages/bin/src/index.ts check-verify-wiring'
   })

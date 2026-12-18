@@ -17,11 +17,11 @@
   },
   "dependencies": {
     "@hono/node-server": "^2.1.11",
-    "hono": "^5.0.0",
+    "hono": "^5.0.1",
     "zod": "^4.4.3"
   },
   "devDependencies": {
-    "@types/node": "^26.6.11",
+    "@types/node": "^26.6.12",
     "concurrently": "^10.1.0",
     "prisma": "^7.9.1",
     "typescript": "^7.0.2"

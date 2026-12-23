@@ -33,7 +33,7 @@
   },
   "devDependencies": {
     "happy-dom": "^21.0.4",
-    "knip": "6.56.0"
+    "knip": "6.56.2"
   },
   "overrides": {
     "@prisma/config": {

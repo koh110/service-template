@@ -1,0 +1,16 @@
+{
+  "$comment": "local/test 専用 implementation の catalog (issue #46)。ここに登録した implementation は APP_ENV=local/test でだけ動き、production・未設定・unknown では拒否しなければならない。判定は guards の assertLocalOnly に集約し、各 implementation は environment matrix の contract test を持つ。検査は check-local-only (npm run static-analysis:local-only)。",
+  "guards": ["packages/api/src/lib/local-only.ts", "packages/client/src/app/_lib/local-only.ts"],
+  "implementations": [
+    {
+      "name": "localTokenVerifier",
+      "file": "packages/api/src/lib/auth/local-verifier.ts",
+      "contractTest": "packages/api/src/lib/auth/local-verifier.env.test.ts"
+    },
+    {
+      "name": "localAuthProvider",
+      "file": "packages/client/src/app/_lib/auth/local-provider.ts",
+      "contractTest": "packages/client/src/app/_lib/auth/local-provider.env.test.ts"
+    }
+  ]
+}

@@ -20,6 +20,7 @@
 | task structure checker (packages/bin, `npm run static-analysis:task-structure`) | task command・directory・lazy import の構造整合検査                                                          |
 | prisma validate (`npm run db-validate -w shared`)                                               | Prisma schema の validate(job: `static-analysis-db.yml`)                                                                    |
 | seed structure checker (packages/bin, `npm run static-analysis:seed-structure`)                 | seed factory の配置・signature・satisfies・barrel re-export の構造検査(issue #32)                                           |
+| local-only checker (packages/bin, `npm run static-analysis:local-only`) | local/test 専用 implementation の catalog(policy/local-only.json)・guard・environment matrix contract test の整合検査(issue #46) |
 | verify wiring checker (packages/bin, `npm run static-analysis:verify-wiring`) | `npm run verify` が lint / lint rule tests / 全 static-analysis script を実行することを検査 |
 
 `verify wiring` は実行scriptの到達性だけを検査し、自然言語の規約文をIDや `human-only` 注釈へ分類しない。規約文の意味・適用範囲・人間判断の要否は通常のレビューで扱う。
@@ -86,3 +87,11 @@ docker run --rm -v "$PWD:/src:ro" --workdir /src hadolint/hadolint:v2.15.1-alpin
 docker run --rm -v "$PWD:/repo" ghcr.io/gitleaks/gitleaks:v8.30.1 detect --source /repo --no-banner
 python3 -m venv .venv-zizmor && .venv-zizmor/bin/pip install zizmor==1.33.1 && .venv-zizmor/bin/zizmor .github/workflows
 ```
+
+## local/test 専用 implementation(issue #46)
+
+- local/test 専用 implementation(auth stub など)の一覧の source of truth は `policy/local-only.json`。`localAuthProvider`(client)と `localTokenVerifier`(api)を登録している
+- 判定は各 package の guard `assertLocalOnly`(`packages/api/src/lib/local-only.ts` / `packages/client/src/app/_lib/local-only.ts`)に集約し、APP_ENV=local / test の allow-list だけを許可する。production・未設定・unknown・大小文字違いは拒否する。「production 以外なら許可」と書かない
+- 登録 implementation は guard を呼び、個別に APP_ENV を判定しない。environment matrix(local / test / production / 未設定 / unknown)の contract test(`*.env.test.ts`)を持つ
+- local-only implementation を追加するときは、guard を呼び、命名規約(`local*` / `mock*` / `fake*` / `stub*`)に従い、catalog に登録し、matrix contract test を書く。未登録の guard 呼び出しと命名規約に一致する export は checker が検出する
+- 実際に拒否されることは contract test(vitest、package CI)が保証する。checker は catalog と配線の drift を検出し、warn フェーズ(`verify:warn` の `|| echo` ガード)で導入する。error フェーズ化は別 PR + owner 承認

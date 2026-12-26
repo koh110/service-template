@@ -33,9 +33,9 @@
     "format-tsp": "tsp format \"**/*.tsp\"",
     "preopenapi-ts": "npm run compile",
     "openapi-ts": "openapi-typescript ./tsp-output/schema/openapi.yaml --output ./src/generated/schema.ts",
-    "prebuild": "concurrently \"npm run openapi-ts\" \"npm run db-generate\"",
+    "prebuild": "concurrently \"npm run openapi-ts\" \"npm run db-generate\" \"npm run db-contract\"",
     "build": "tsc --build tsconfig.json",
-    "db-generate": "prisma generate",
+    "db-generate": "node ../prisma7-cli/node_modules/prisma/build/index.js generate --config ./prisma7.config.ts",
     "db-migrate": "./bin/env.sh prisma migrate dev",
     "db-migrate:deploy": "prisma migrate deploy",
     "db-validate": "prisma validate",
@@ -47,7 +47,7 @@
     "format-check": "vp fmt package.json src bin test --check",
     "lint": "npm run compile && vp lint src bin test && node --experimental-strip-types ./bin/check-missing-4xx-responses.ts",
     "lint-fix": "vp lint src bin test --fix",
-    "db-contract": "prisma contract emit"
+    "db-contract": "prisma contract emit --config ./prisma8.config.ts"
   },
   "dependencies": {
     "@prisma/adapter-pg": "^7.9.1",

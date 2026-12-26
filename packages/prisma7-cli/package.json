@@ -1,0 +1,9 @@
+{
+  "name": "prisma7-cli",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Prisma 7 CLI for client generation only (Prisma 8 owns contract emit)",
+  "dependencies": {
+    "prisma": "^7.9.1"
+  }
+}

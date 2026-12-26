@@ -1,16 +1,11 @@
-import { NEXT_PUBLIC_ENV } from '../../../constants'
+import { assertLocalOnly } from '../local-only'
 import type { AuthProvider, SessionClaims } from './types'
 
 function assertUsable() {
-  // APP_ENV が未設定(production デプロイでの設定漏れ含む)の場合も含めて、
-  // local/test 以外はすべて拒否する(fail-closed)。「production 以外なら許可」
-  // という判定にすると APP_ENV 未設定時にスタブが有効なままになり、
-  // 任意の値でログイン・セッション偽装ができてしまう。
-  if (!NEXT_PUBLIC_ENV.local && !NEXT_PUBLIC_ENV.test) {
-    throw new Error(
-      'localAuthProvider is only usable when APP_ENV is "local" or "test". Replace authProvider in _lib/auth/index.ts with a real implementation before deploying.'
-    )
-  }
+  assertLocalOnly(
+    'localAuthProvider',
+    'Replace authProvider in _lib/auth/index.ts with a real implementation before deploying.'
+  )
 }
 
 function encodeToken(claims: SessionClaims): string {

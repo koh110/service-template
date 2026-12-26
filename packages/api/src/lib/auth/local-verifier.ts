@@ -1,16 +1,11 @@
-import { ENV } from '../../config.js'
+import { assertLocalOnly } from '../local-only.js'
 import type { TokenClaims, TokenVerifier } from './token-verifier.js'
 
 function assertUsable() {
-  // APP_ENV が未設定(production デプロイでの設定漏れ含む)の場合も含めて、
-  // local/test 以外はすべて拒否する(fail-closed)。「production 以外なら許可」
-  // という判定にすると APP_ENV 未設定時にスタブが有効なままになり、
-  // 任意のトークンで認証を通過できてしまう。
-  if (!ENV.local && !ENV.test) {
-    throw new Error(
-      'localTokenVerifier is only usable when APP_ENV is "local" or "test". Replace tokenVerifier in lib/middleware.ts with a real implementation before deploying.'
-    )
-  }
+  assertLocalOnly(
+    'localTokenVerifier',
+    'Replace tokenVerifier in lib/middleware.ts with a real implementation before deploying.'
+  )
 }
 
 // client 側の localAuthProvider が発行する自己完結トークン(署名なし)を

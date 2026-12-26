@@ -53,6 +53,13 @@ async function main() {
     process.exitCode = result.exitCode
     return
   }
+  if (positionals[0] === 'check-local-only') {
+    const { checkLocalOnly, printLocalOnlyFindings } = await import('./lib/check-local-only.ts')
+    const result = checkLocalOnly(process.cwd())
+    printLocalOnlyFindings(result)
+    process.exitCode = result.exitCode
+    return
+  }
   if (positionals[0] === 'check-verify-wiring') {
     const { checkVerifyWiring, printVerifyWiringFindings } =
       await import('./lib/check-verify-wiring.ts')

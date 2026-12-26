@@ -20,6 +20,7 @@
 | task structure checker (packages/bin, `npm run static-analysis:task-structure`) | task command・directory・lazy import の構造整合検査                                                          |
 | prisma validate (`npm run db-validate -w shared`)                                               | Prisma schema の validate(job: `static-analysis-db.yml`)                                                                    |
 | seed structure checker (packages/bin, `npm run static-analysis:seed-structure`)                 | seed factory の配置・signature・satisfies・barrel re-export の構造検査(issue #32)                                           |
+| local-only checker (packages/bin, `npm run static-analysis:local-only`) | ソースから検出した local/test 専用 implementation・guard・隣接する environment matrix contract test の構造検査(issue #46) |
 | verify wiring checker (packages/bin, `npm run static-analysis:verify-wiring`) | `npm run verify` が lint / lint rule tests / 全 static-analysis script を実行することを検査 |
 
 `verify wiring` は実行scriptの到達性だけを検査し、自然言語の規約文をIDや `human-only` 注釈へ分類しない。規約文の意味・適用範囲・人間判断の要否は通常のレビューで扱う。
@@ -86,3 +87,11 @@ docker run --rm -v "$PWD:/src:ro" --workdir /src hadolint/hadolint:v2.15.1-alpin
 docker run --rm -v "$PWD:/repo" ghcr.io/gitleaks/gitleaks:v8.30.1 detect --source /repo --no-banner
 python3 -m venv .venv-zizmor && .venv-zizmor/bin/pip install zizmor==1.33.1 && .venv-zizmor/bin/zizmor .github/workflows
 ```
+
+## local/test 専用 implementation(issue #46)
+
+- local/test 専用 implementation(auth stub など)は `packages/*/src/` と `packages/*/app/` の export の命名(`local*` / `mock*` / `fake*` / `stub*`)または `assertLocalOnly` の呼び出しから検出する。別の台帳へ登録せず、一覧は `npm run static-analysis:local-only` の出力で確認する
+- 環境判定は各 package の guard `assertLocalOnly` に集約し、APP_ENV=local / test の allow-list だけを許可する。production・未設定・unknown・大小文字違いは拒否する。「production 以外なら許可」と書かない
+- implementation は guard を呼び、個別に APP_ENV を判定しない。実装と同じ directory に、同じファイル名の `*.env.test.ts` を置き、environment matrix(local / test / production / 未設定 / unknown)を検証する
+- local-only implementation の追加・移動時は、実装と隣接する matrix contract test を揃える。checker はコードから対象とテストのパスを導出するため、一覧や guard のパスを別途更新しない
+- checker の検査は構造とテスト内の matrix 記載の確認までとし、実際の許可・拒否は package CI の contract test で保証する。検出は warn フェーズ(`verify:warn` の `|| echo` ガード)。error フェーズ化は別 PR + owner 承認

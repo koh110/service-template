@@ -7,7 +7,7 @@ import type { TestProject } from 'vite-plus/test/node'
 import { getTestDbName, getTestDbParameters } from './util.js'
 
 const execFileAsync = promisify(execFile)
-const require = createRequire(import.meta.url)
+const require = createRequire(path.resolve(import.meta.dirname, '../../prisma7-cli/package.json'))
 const prismaCli = require.resolve('prisma/build/index.js')
 const PRISMA_COMMAND_TIMEOUT_MS = 60_000
 const PRISMA_COMMAND_MAX_BUFFER = 1024 * 1024
@@ -64,14 +64,24 @@ async function runMigrate({
   // execFile(配列引数) + prisma CLI のエントリポイント直接指定により、
   // シェル経由の文字列連結(exec + npx)を避ける。stderr は警告等でも
   // 出ることがあるため、成功判定には使わない(非ゼロ終了時は execFile が reject する)
-  await execFileAsync(process.execPath, [prismaCli, 'migrate', 'dev'], {
-    cwd: path.join(import.meta.dirname, '../../shared'),
-    timeout: PRISMA_COMMAND_TIMEOUT_MS,
-    maxBuffer: PRISMA_COMMAND_MAX_BUFFER,
-    env: {
-      ...process.env,
-      DATABASE_URL: `${databaseUrl}/${databaseName}`
+  await execFileAsync(
+    process.execPath,
+    [
+      prismaCli,
+      'migrate',
+      'dev',
+      '--config',
+      path.join(import.meta.dirname, '../../shared/prisma7.config.ts')
+    ],
+    {
+      cwd: path.join(import.meta.dirname, '../../shared'),
+      timeout: PRISMA_COMMAND_TIMEOUT_MS,
+      maxBuffer: PRISMA_COMMAND_MAX_BUFFER,
+      env: {
+        ...process.env,
+        DATABASE_URL: `${databaseUrl}/${databaseName}`
+      }
     }
-  })
+  )
   console.log('[runMigrate] migrate done')
 }

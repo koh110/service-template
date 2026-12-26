@@ -7,8 +7,8 @@ import type { ProblemDetails } from './lib/wrap.js'
 import { handleError } from './lib/wrap.js'
 
 export async function createApp() {
+  // Prisma 8 は lazy connect: 最初のクエリで pool を開くため $connect() は不要
   const dbClient = createClient()
-  await dbClient.$connect()
 
   const app = new Hono()
   app.use(accessLogMiddleware())

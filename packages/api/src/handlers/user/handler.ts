@@ -9,14 +9,9 @@ export async function listUser({
 }: {
   dbClient: ReturnType<typeof createClient>
 }): Promise<ListUserResponse> {
-  const res = await dbClient.user.findMany({
-    select: {
-      id: true,
-      name: true,
-      created_at: true,
-      updated_at: true
-    }
-  })
+  const res = await dbClient.orm.public.user
+    .select('id', 'name', 'created_at', 'updated_at')
+    .all()
 
   const user = res.map((e) => {
     return {

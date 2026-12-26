@@ -46,14 +46,17 @@
     "format": "vp fmt package.json src bin test --write",
     "format-check": "vp fmt package.json src bin test --check",
     "lint": "npm run compile && vp lint src bin test && node --experimental-strip-types ./bin/check-missing-4xx-responses.ts",
-    "lint-fix": "vp lint src bin test --fix"
+    "lint-fix": "vp lint src bin test --fix",
+    "db-contract": "prisma contract emit"
   },
   "dependencies": {
     "@prisma/adapter-pg": "^7.9.1",
     "@prisma/client": "^7.9.1",
-    "prisma": "^7.9.1"
+    "prisma": "^8.0.1"
   },
   "devDependencies": {
+    "@prisma/cli-engine": "^0.12.5",
+    "@prisma/orm-postgres": "^8.0.1",
     "@types/node": "^26.6.12",
     "@typespec/compiler": "^1.19.0",
     "@typespec/http": "^1.18.0",

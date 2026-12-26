@@ -1,5 +1,5 @@
 import { beforeAll, expect, test, vi } from 'vite-plus/test'
-import { getTestDbClient } from '../test/util.js'
+import { getTestDbOrmClient } from '../test/util.js'
 import { createApp } from './app.js'
 
 // localTokenVerifier が検証できる形(base64url な JSON)の有効なトークンを組み立てる
@@ -8,14 +8,13 @@ function validBearerToken() {
   return Buffer.from(JSON.stringify(claims), 'utf-8').toString('base64url')
 }
 
-let dbClient: Awaited<ReturnType<typeof getTestDbClient>>
+let dbClient: Awaited<ReturnType<typeof getTestDbOrmClient>>
 
 beforeAll(async () => {
-  dbClient = await getTestDbClient(process.env)
-  await dbClient.$connect()
+  dbClient = await getTestDbOrmClient(process.env)
 
   return async () => {
-    await dbClient.$disconnect()
+    await dbClient.close()
   }
 })
 

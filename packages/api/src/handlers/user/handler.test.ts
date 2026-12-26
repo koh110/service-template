@@ -1,17 +1,21 @@
 import { Prisma } from 'shared/src/prisma'
 import { test as baseTest, beforeAll, expect } from 'vite-plus/test'
 import { createUserSeed } from '../../../test/seeds/index.js'
-import { getTestDbClient, truncateTables } from '../../../test/util.js'
+import { getTestDbClient, getTestDbOrmClient, truncateTables } from '../../../test/util.js'
 import { listUser } from './handler.js'
 
-let dbClient: Awaited<ReturnType<typeof getTestDbClient>>
+// seed / truncate は Prisma 7 の client、handler 呼び出しは Prisma 8 の client
+let seedClient: Awaited<ReturnType<typeof getTestDbClient>>
+let dbClient: Awaited<ReturnType<typeof getTestDbOrmClient>>
 
 beforeAll(async () => {
-  dbClient = await getTestDbClient(process.env)
-  await dbClient.$connect()
-  await truncateTables(dbClient, [Prisma.ModelName.user])
+  seedClient = await getTestDbClient(process.env)
+  await seedClient.$connect()
+  await truncateTables(seedClient, [Prisma.ModelName.user])
+  dbClient = await getTestDbOrmClient(process.env)
   return async () => {
-    await dbClient.$disconnect()
+    await dbClient.close()
+    await seedClient.$disconnect()
   }
 })
 
@@ -28,9 +32,9 @@ const test = baseTest.extend<{
       createUserSeed({ name: 'user2' }, task.id)
     ] satisfies Prisma.userCreateManyArgs['data']
 
-    const res = await dbClient.user.createMany({ data })
+    const res = await seedClient.user.createMany({ data })
 
-    const users = await dbClient.user.findMany({
+    const users = await seedClient.user.findMany({
       where: {
         name: {
           in: data.map((e) => {

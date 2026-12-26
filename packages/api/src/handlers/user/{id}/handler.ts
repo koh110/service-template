@@ -19,7 +19,7 @@ export async function updateUser({
   id: number
   body: UpdateUserApi['requestBody']['content']['application/json']
 }): Promise<UpdateUserResponse['200']['content']['application/json']> {
-  const res = await dbClient.user.findUnique({ where: { id } })
+  const res = await dbClient.orm.public.user.where({ id }).first()
   if (!res) {
     throw createHttpException<UpdateUserResponse['404']['content']['application/json']>(404, {
       type: 'about:blank',
@@ -29,12 +29,11 @@ export async function updateUser({
     })
   }
 
-  await dbClient.user.update({
-    data: {
-      name: body.name
-    },
-    where: { id }
-  })
+  // body.name が undefined (PUT の body が空) の場合は更新しない。
+  // Prisma 8 の updateFirst に undefined を渡さないためのガード。
+  if (body.name !== undefined) {
+    await dbClient.orm.public.user.where({ id }).updateFirst({ name: body.name })
+  }
 
   return {
     message: 'user updated'

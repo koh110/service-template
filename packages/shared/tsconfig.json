@@ -6,6 +6,7 @@
     "outDir": "dist",
     "sourceMap": true,
     "esModuleInterop": true,
+    "resolveJsonModule": true,
     "target": "esnext",
     "module": "nodenext",
     "skipLibCheck": true,
@@ -13,6 +14,6 @@
     "composite": true,
     "declarationMap": true
   },
-  "include": ["src"],
+  "include": ["src", "src/generated/prisma8/contract.json"],
   "exclude": ["node_modules", "**/*.test.ts", "dist"]
 }

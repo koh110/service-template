@@ -36,7 +36,7 @@ function decodeToken(token: string): SessionClaims {
 }
 
 // 署名検証を一切行わない自己完結トークンのスタブで、APP_ENV が local/test
-// 以外では使えない(assertUsable が throw する。policy/local-only.json に登録)。実プロバイダ(Firebase Admin 等)に
+// 以外では使えない(assertUsable が throw する)。実プロバイダ(Firebase Admin 等)に
 // 差し替える場合は、この3メソッドを実際の検証・cookie発行ロジックに置き換える。
 export const localAuthProvider: AuthProvider = {
   async verifyIdToken(idToken) {

@@ -9,8 +9,7 @@ function assertUsable() {
 }
 
 // client 側の localAuthProvider が発行する自己完結トークン(署名なし)を
-// 検証するスタブ。APP_ENV が local/test 以外では使えない(assertUsable が throw する。
-// policy/local-only.json に登録)。
+// 検証するスタブ。APP_ENV が local/test 以外では使えない(assertUsable が throw する)。
 // 実プロバイダ(Firebase Admin 等)に差し替える場合は verify() を置き換える。
 export const localTokenVerifier: TokenVerifier = {
   async verify(token) {

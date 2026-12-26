@@ -52,11 +52,11 @@
   "dependencies": {
     "@prisma/adapter-pg": "^7.9.1",
     "@prisma/client": "^7.9.1",
-    "prisma": "^8.0.1"
+    "prisma": "^8.0.1",
+    "@prisma/orm-postgres": "^8.0.1"
   },
   "devDependencies": {
     "@prisma/cli-engine": "^0.12.5",
-    "@prisma/orm-postgres": "^8.0.1",
     "@types/node": "^26.6.12",
     "@typespec/compiler": "^1.19.0",
     "@typespec/http": "^1.18.0",

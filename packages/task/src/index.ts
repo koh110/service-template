@@ -24,12 +24,19 @@ async function main() {
       const dbClient = createClient(url)
       try {
         const message = await hello({
-          dbClient,
+          dbClient: {
+            countUsers: async () => {
+              const { count } = await dbClient.orm.public.user.aggregate((aggregate) => ({
+                count: aggregate.count()
+              }))
+              return count
+            }
+          },
           name: positionals[1] ?? 'world'
         })
         logger.log({ label: 'hello', body: message })
       } finally {
-        await dbClient.$disconnect()
+        await dbClient.close()
       }
       break
     }

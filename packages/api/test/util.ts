@@ -1,6 +1,6 @@
 import cp from 'node:child_process'
 import { promisify } from 'node:util'
-import { createDb } from 'shared/src/db'
+import { createDb, createDbOrm } from 'shared/src/db'
 import { type Prisma, PrismaClient } from 'shared/src/prisma'
 
 const execAsync = promisify(cp.exec)
@@ -36,6 +36,13 @@ export async function getTestDbParameters(env: NodeJS.ProcessEnv) {
 export async function getTestDbClient(env: NodeJS.ProcessEnv) {
   const { testDbUrl, testDbName } = await getTestDbParameters(env)
   return createDb(`${testDbUrl}/${testDbName}`)
+}
+
+// handler の production 経路 (Prisma 8 の db.orm) を検証するための client。
+// seed / truncate は引き続き Prisma 7 の getTestDbClient を使う。
+export async function getTestDbOrmClient(env: NodeJS.ProcessEnv) {
+  const { testDbUrl, testDbName } = await getTestDbParameters(env)
+  return createDbOrm(`${testDbUrl}/${testDbName}`)
 }
 
 export async function truncateTables(

@@ -17,9 +17,6 @@
     "lint": "vp lint src bin",
     "lint-fix": "vp lint src bin --fix"
   },
-  "dependencies": {
-    "@prisma/adapter-pg": "^7.9.1"
-  },
   "devDependencies": {
     "@types/node": "^26.6.12",
     "concurrently": "^10.1.0",

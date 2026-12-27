@@ -9,9 +9,7 @@ export async function listUser({
 }: {
   dbClient: ReturnType<typeof createClient>
 }): Promise<ListUserResponse> {
-  const res = await dbClient.orm.public.user
-    .select('id', 'name', 'created_at', 'updated_at')
-    .all()
+  const res = await dbClient.orm.public.user.select('id', 'name', 'created_at', 'updated_at').all()
 
   const user = res.map((e) => {
     return {

@@ -26,9 +26,11 @@ async function main() {
         const message = await hello({
           dbClient: {
             countUsers: async () => {
-              const { count } = await dbClient.orm.public.user.aggregate((aggregate) => ({
-                count: aggregate.count()
-              }))
+              const { count } = await dbClient.orm.public.user.aggregate((aggregate) => {
+                return {
+                  count: aggregate.count()
+                }
+              })
               return count
             }
           },

@@ -6,6 +6,7 @@ on:
     paths:
       - '.github/workflows/ci-shared.yml'
       - 'packages/shared/**'
+      - 'packages/prisma7-cli/**'
       - 'package.json'
       - 'package-lock.json'
       - '.npmrc'
@@ -16,6 +17,7 @@ on:
     paths:
       - '.github/workflows/ci-shared.yml'
       - 'packages/shared/**'
+      - 'packages/prisma7-cli/**'
       - 'package.json'
       - 'package-lock.json'
       - '.npmrc'
@@ -27,7 +29,7 @@ env:
   WORKSPACE_NAME: shared
 
 # checker 期待値宣言 (issue #36)。checker 専用で Actions / actionlint は comment を無視する。
-# x-ci-triggers: package=shared deps=[] repoInputs=[package.json, package-lock.json, .npmrc, vite.config.ts, lint-rules/**, policy/**]
+# x-ci-triggers: package=shared deps=[prisma7-cli] repoInputs=[package.json, package-lock.json, .npmrc, vite.config.ts, lint-rules/**, policy/**]
 
 jobs:
   test:

@@ -1,0 +1,15 @@
+{
+  "name": "prisma7-cli",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Prisma 7 CLI for client generation and migrations (Prisma 8 owns contract emit)",
+  "scripts": {
+    "generate": "prisma generate --config ../shared/prisma7.config.ts",
+    "migrate": "prisma migrate dev --config ../shared/prisma7.config.ts",
+    "migrate:deploy": "prisma migrate deploy --config ../shared/prisma7.config.ts",
+    "test": "prisma --version"
+  },
+  "dependencies": {
+    "prisma": "^7.9.1"
+  }
+}

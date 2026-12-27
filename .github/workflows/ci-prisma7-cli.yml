@@ -1,0 +1,49 @@
+name: CI prisma7-cli
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/ci-prisma7-cli.yml'
+      - 'packages/prisma7-cli/**'
+      - 'package.json'
+      - 'package-lock.json'
+      - '.npmrc'
+      - 'vite.config.ts'
+      - 'lint-rules/**'
+      - 'policy/**'
+  pull_request:
+    paths:
+      - '.github/workflows/ci-prisma7-cli.yml'
+      - 'packages/prisma7-cli/**'
+      - 'package.json'
+      - 'package-lock.json'
+      - '.npmrc'
+      - 'vite.config.ts'
+      - 'lint-rules/**'
+      - 'policy/**'
+
+permissions:
+  contents: read
+
+# checker 期待値宣言 (issue #36)。checker 専用で Actions / actionlint は comment を無視する。
+# x-ci-triggers: package=prisma7-cli deps=[] repoInputs=[package.json, package-lock.json, .npmrc, vite.config.ts, lint-rules/**, policy/**]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    permissions: {}
+    timeout-minutes: 10
+    strategy:
+      matrix:
+        node-version: [26.x]
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - name: Use Node.js ${{ matrix.node-version }}
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: ${{ matrix.node-version }}
+      - run: npm ci
+      - run: npm run test -w prisma7-cli

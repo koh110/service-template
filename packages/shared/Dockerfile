@@ -15,8 +15,7 @@ ENV NODE_ENV=production
 COPY package.json package-lock.json .npmrc ./
 COPY --from=builder /app/packages/shared/package.json packages/shared/package.json
 COPY --from=builder /app/packages/shared/dist packages/shared/dist
-COPY packages/shared/prisma packages/shared/prisma
-COPY packages/shared/prisma.config.ts packages/shared/prisma.config.ts
+COPY packages/shared/drizzle packages/shared/drizzle
 RUN npm ci --omit=dev --min-release-age=7 -w shared
 
 # node ユーザーの uid:gid(1000)。hadolint DL3066 対応で数値指定

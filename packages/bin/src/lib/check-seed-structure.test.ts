@@ -16,17 +16,17 @@ function fixture(name: string, files: Record<string, string>): string {
 }
 
 const compliantSeed = `import { randomUUID } from 'node:crypto'
-import { Prisma } from 'shared/src/prisma'
+import type * as tables from 'shared/src/tables'
 
 export function createUserSeed(
-  seed: Partial<Prisma.$userPayload['scalars']>,
+  seed: Partial<typeof tables.user.$inferSelect>,
   prefix: string = ''
 ) {
   const random = randomUUID()
 
   return {
     name: seed.name ? \`\${prefix}_\${seed.name}\` : \`\${prefix}_\${random}\`
-  } satisfies Omit<Prisma.$userPayload['scalars'], 'id'>
+  } satisfies Omit<typeof tables.user.$inferSelect, 'id'>
 }
 `
 
@@ -85,7 +85,7 @@ test('index.ts 欠落は検出', () => {
 test('signature 違反(第 1 引数が seed Partial 形式で無い)は検出', () => {
   const root = fixture('sig', {
     'packages/api/test/seeds/user.ts': `export function createUserSeed(name: string) {
-  return { name } satisfies Omit<Prisma.$userPayload['scalars'], 'id'>
+  return { name } satisfies Omit<typeof tables.user.$inferSelect, 'id'>
 }
 `,
     'packages/api/test/seeds/index.ts': compliantIndex
@@ -98,7 +98,7 @@ test('signature 違反(第 1 引数が seed Partial 形式で無い)は検出', 
 test('satisfies 欠落は検出', () => {
   const root = fixture('satisfies', {
     'packages/api/test/seeds/user.ts': `export function createUserSeed(
-  seed: Partial<Prisma.$userPayload['scalars']>,
+  seed: Partial<typeof tables.user.$inferSelect>,
   prefix: string = ''
 ) {
   return { name: seed.name }
@@ -111,13 +111,13 @@ test('satisfies 欠落は検出', () => {
   assert.match(result.findings[0]?.message ?? '', /satisfies/)
 })
 
-test('satisfies のモデル不一致は検出', () => {
+test('satisfies の table 不一致は検出', () => {
   const root = fixture('modelmismatch', {
     'packages/api/test/seeds/user.ts': `export function createUserSeed(
-  seed: Partial<Prisma.$userPayload['scalars']>,
+  seed: Partial<typeof tables.user.$inferSelect>,
   prefix: string = ''
 ) {
-  return { name: seed.name } satisfies Omit<Prisma.$sessionPayload['scalars'], 'id'>
+  return { name: seed.name } satisfies Omit<typeof tables.session.$inferSelect, 'id'>
 }
 `,
     'packages/api/test/seeds/index.ts': compliantIndex
@@ -127,7 +127,7 @@ test('satisfies のモデル不一致は検出', () => {
   assert.match(result.findings[0]?.message ?? '', /不一致/)
 })
 
-test('ファイル名とモデル不一致は検出', () => {
+test('ファイル名と table 不一致は検出', () => {
   const root = fixture('filename', {
     'packages/api/test/seeds/users.ts': compliantSeed,
     'packages/api/test/seeds/index.ts': compliantIndex
@@ -151,10 +151,10 @@ test('test/seeds 以外の factory pattern は配置違反として検出', () =
   const root = fixture('misplaced', {
     'packages/api/test/seeds/user.ts': compliantSeed,
     'packages/api/test/seeds/index.ts': compliantIndex,
-    'packages/api/test/inline-seed.ts': `import { Prisma } from 'shared/src/prisma'
+    'packages/api/test/inline-seed.ts': `import type * as tables from 'shared/src/tables'
 
-export function makeUserInline(seed: Partial<Prisma.$userPayload['scalars']>) {
-  return { name: seed.name } satisfies Omit<Prisma.$userPayload['scalars'], 'id'>
+export function makeUserInline(seed: Partial<typeof tables.user.$inferSelect>) {
+  return { name: seed.name } satisfies Omit<typeof tables.user.$inferSelect, 'id'>
 }
 `
   })

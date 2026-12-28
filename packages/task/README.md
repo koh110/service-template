@@ -6,7 +6,7 @@
 
 | コマンド | 説明 |
 |---|---|
-| `migrate` | `shared` の Prisma migration を本番向けに適用する(`prisma migrate deploy`) |
+| `migrate` | `shared` の migration(`packages/shared/drizzle/`)を DB に適用する |
 | `hello [name]` | DI パターンのデモ。DB のユーザー数を含めた挨拶メッセージを返す |
 
 ## ローカル実行

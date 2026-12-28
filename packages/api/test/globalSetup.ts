@@ -1,16 +1,8 @@
-import { execFile } from 'node:child_process'
-import { createRequire } from 'node:module'
-import path from 'node:path'
-import { promisify } from 'node:util'
+import { sql } from 'drizzle-orm'
 import { createDb } from 'shared/src/db'
+import { migrateDb } from 'shared/src/migrate'
 import type { TestProject } from 'vite-plus/test/node'
 import { getTestDbName, getTestDbParameters } from './util.js'
-
-const execFileAsync = promisify(execFile)
-const require = createRequire(import.meta.url)
-const prismaCli = require.resolve('prisma/build/index.js')
-const PRISMA_COMMAND_TIMEOUT_MS = 60_000
-const PRISMA_COMMAND_MAX_BUFFER = 1024 * 1024
 
 export async function setup({ config }: TestProject) {
   if (process.env.NODE_ENV !== 'test') {
@@ -38,12 +30,14 @@ export async function setup({ config }: TestProject) {
 
   try {
     await Promise.all(
-      databaseNames.map((databaseName) => {
-        return rootClient.$executeRawUnsafe(`DROP DATABASE IF EXISTS "${databaseName}"`)
+      databaseNames.map(async (databaseName) => {
+        const name = sql.identifier(databaseName)
+        await rootClient.execute(sql`DROP DATABASE IF EXISTS ${name}`)
+        await rootClient.execute(sql`CREATE DATABASE ${name}`)
       })
     )
   } finally {
-    await rootClient.$disconnect()
+    await rootClient.$client.end()
   }
 
   await Promise.all(
@@ -61,17 +55,6 @@ async function runMigrate({
   databaseName: string
 }) {
   console.log('[runMigrate] migrate start:', databaseName)
-  // execFile(配列引数) + prisma CLI のエントリポイント直接指定により、
-  // シェル経由の文字列連結(exec + npx)を避ける。stderr は警告等でも
-  // 出ることがあるため、成功判定には使わない(非ゼロ終了時は execFile が reject する)
-  await execFileAsync(process.execPath, [prismaCli, 'migrate', 'dev'], {
-    cwd: path.join(import.meta.dirname, '../../shared'),
-    timeout: PRISMA_COMMAND_TIMEOUT_MS,
-    maxBuffer: PRISMA_COMMAND_MAX_BUFFER,
-    env: {
-      ...process.env,
-      DATABASE_URL: `${databaseUrl}/${databaseName}`
-    }
-  })
+  await migrateDb(`${databaseUrl}/${databaseName}`)
   console.log('[runMigrate] migrate done')
 }

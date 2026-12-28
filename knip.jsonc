@@ -32,10 +32,14 @@
     "packages/shared": {
       // exports map が dist を指すため、build 前（CI の knip job）では entry が自動検出されない。
       // dist 非依存で resolve できるよう src entry を明示する（local では redundant hint が出るが exit 0）
-      "entry": ["src/index.ts", "src/api-client.ts", "src/db.ts", "src/prisma.ts", "src/schema.ts"],
-      "ignoreDependencies": [
-        // src/generated の prisma generated client が実行時に要求する基盤
-        "@prisma/client"
+      "entry": [
+        "src/index.ts",
+        "src/api-client.ts",
+        "src/db.ts",
+        "src/migrate.ts",
+        "src/migrate-cli.ts",
+        "src/schema.ts",
+        "src/tables.ts"
       ]
     },
     "packages/api": {

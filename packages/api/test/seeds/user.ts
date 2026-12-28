@@ -1,7 +1,10 @@
 import { randomUUID } from 'node:crypto'
-import { Prisma } from 'shared/src/prisma'
+import type * as tables from 'shared/src/tables'
 
-export function createUserSeed(seed: Partial<Prisma.$userPayload['scalars']>, prefix: string = '') {
+export function createUserSeed(
+  seed: Partial<typeof tables.user.$inferSelect>,
+  prefix: string = ''
+) {
   const random = randomUUID()
   const now = new Date()
 
@@ -9,5 +12,5 @@ export function createUserSeed(seed: Partial<Prisma.$userPayload['scalars']>, pr
     name: seed.name ? `${prefix}_${seed.name}` : `${prefix}_${random}`,
     created_at: seed.created_at ?? now,
     updated_at: seed.updated_at ?? now
-  } satisfies Omit<Prisma.$userPayload['scalars'], 'id'>
+  } satisfies Omit<typeof tables.user.$inferSelect, 'id'>
 }

@@ -1,7 +1,8 @@
 import cp from 'node:child_process'
 import { promisify } from 'node:util'
+import { sql } from 'drizzle-orm'
+import type { PgTable } from 'drizzle-orm/pg-core'
 import { createDb } from 'shared/src/db'
-import { type Prisma, PrismaClient } from 'shared/src/prisma'
 
 const execAsync = promisify(cp.exec)
 
@@ -38,14 +39,6 @@ export async function getTestDbClient(env: NodeJS.ProcessEnv) {
   return createDb(`${testDbUrl}/${testDbName}`)
 }
 
-export async function truncateTables(
-  dbClient: PrismaClient,
-  tables: (typeof Prisma.ModelName)[keyof typeof Prisma.ModelName][]
-) {
-  const tableNames = tables
-    .map((table) => {
-      return `"${table}"`
-    })
-    .join(', ')
-  await dbClient.$executeRawUnsafe(`TRUNCATE TABLE ${tableNames} CASCADE`)
+export async function truncateTables(dbClient: ReturnType<typeof createDb>, tables: PgTable[]) {
+  await dbClient.execute(sql`TRUNCATE TABLE ${sql.join(tables, sql`, `)} CASCADE`)
 }

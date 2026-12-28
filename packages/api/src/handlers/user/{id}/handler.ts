@@ -1,4 +1,6 @@
+import { eq } from 'drizzle-orm'
 import type * as schema from 'shared/src/schema'
+import * as tables from 'shared/src/tables'
 import { z } from 'zod'
 import type { createClient } from '../../../lib/database.js'
 import { createHttpException } from '../../../lib/wrap.js'
@@ -19,7 +21,10 @@ export async function updateUser({
   id: number
   body: UpdateUserApi['requestBody']['content']['application/json']
 }): Promise<UpdateUserResponse['200']['content']['application/json']> {
-  const res = await dbClient.user.findUnique({ where: { id } })
+  const [res] = await dbClient
+    .select({ id: tables.user.id })
+    .from(tables.user)
+    .where(eq(tables.user.id, id))
   if (!res) {
     throw createHttpException<UpdateUserResponse['404']['content']['application/json']>(404, {
       type: 'about:blank',
@@ -29,12 +34,10 @@ export async function updateUser({
     })
   }
 
-  await dbClient.user.update({
-    data: {
-      name: body.name
-    },
-    where: { id }
-  })
+  // set() は更新する値が 1 つも無いと throw する
+  if (body.name !== undefined) {
+    await dbClient.update(tables.user).set({ name: body.name }).where(eq(tables.user.id, id))
+  }
 
   return {
     message: 'user updated'

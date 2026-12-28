@@ -1,39 +1,30 @@
 /**
  * ループ内部での DB write を繰り返すことを禁じるルール(AGENTS.md「ループ処理の内部で
- * INSERT/UPDATE/DELETE を繰り返し実行することを禁じる」、agents/prisma-guidelines.md)。
+ * INSERT/UPDATE/DELETE を繰り返し実行することを禁じる」、agents/drizzle-guidelines.md)。
  *
  * ループ(for / for-of / for-in / while / do-while)と配列反復メソッド
  * (forEach / map / filter / reduce / reduceRight / some / every / flatMap / find /
- * findIndex)の callback 内側で、Prisma Client の write 操作
- * (create / update / upsert / delete とその Many 系、$executeRaw / $executeRawUnsafe)
- * を検出する。反復 1 回につき 1 回の DB round-trip が発生するため、
- * createMany / updateMany 等のバッチへ寄せるかループ外で実行する(AGENTS.md 参照)。
+ * findIndex)の callback 内側で、drizzle の write 操作(insert / update / delete /
+ * refreshMaterializedView / execute)を検出する。反復 1 回につき 1 回の DB round-trip が
+ * 発生するため、values() へ配列を渡す等で 1 回にまとめるかループ外で実行する(AGENTS.md 参照)。
  *
  * 検出対象は write のみ(AGENTS.md の禁止対象は INSERT/UPDATE/DELETE であり、
- * ループ内の SELECT はこのルールでは扱わない)。
+ * ループ内の SELECT はこのルールでは扱わない)。ただし execute は渡された SQL が read か
+ * write かを構文から判定しきれないため、常に write として扱う。
  *
  * 既知の限界:
- * - `client['create'](...)` のような computed property 経由の呼び出しは検出しない。
+ * - `client['insert'](...)` のような computed property 経由の呼び出しは検出しない。
  * - 再帰や、ループ外で定義した関数をループ内から呼ぶ間接的な write は検出しない
  *   (callback が変数経由で渡されている場合も function literal として見えない)。
- * - `$transaction` 自体はバッチ用途と混在するため検出対象にしない。
+ * - `transaction` 自体はバッチ用途と混在するため検出対象にしない。
+ * - `$client.query(...)` のように drizzle を通さずに実行する SQL は検出しない。
  */
 import type { CallExpressionNode, Rule } from '../types.ts'
 
 const MESSAGE =
-  'ループ内部で DB write(create / update / upsert / delete と Many 系、$executeRaw)を繰り返すことは禁じられています。バッチ(createMany 等)へ寄せるかループ外で実行してください(AGENTS.md・agents/prisma-guidelines.md 参照)'
+  'ループ内部で DB write(insert / update / delete / execute)を繰り返すことは禁じられています。values() に配列を渡す、inArray で対象をまとめるなどで 1 回にするか、ループ外で実行してください(AGENTS.md・agents/drizzle-guidelines.md 参照)'
 
-const WRITE_METHODS = new Set([
-  'create',
-  'createMany',
-  'update',
-  'updateMany',
-  'upsert',
-  'delete',
-  'deleteMany',
-  '$executeRaw',
-  '$executeRawUnsafe'
-])
+const WRITE_METHODS = new Set(['insert', 'update', 'delete', 'refreshMaterializedView', 'execute'])
 
 const ITERATION_METHODS = new Set([
   'forEach',
@@ -51,6 +42,9 @@ const ITERATION_METHODS = new Set([
 type AnyNode = { type?: unknown }
 
 function isWriteCall(node: AnyNode): boolean {
+  if (node.type !== 'CallExpression') {
+    return false
+  }
   const callee = (node as unknown as CallExpressionNode).callee
   return (
     callee.type === 'MemberExpression' &&
@@ -58,31 +52,6 @@ function isWriteCall(node: AnyNode): boolean {
     callee.property.type === 'Identifier' &&
     WRITE_METHODS.has(callee.property.name)
   )
-}
-
-/** tagged template 形式の `$executeRaw`...` を write として検出する。 */
-function isWriteTaggedTemplate(node: AnyNode): boolean {
-  const tag = (node as { tag?: AnyNode }).tag
-  if (tag === undefined || tag.type !== 'MemberExpression') {
-    return false
-  }
-  const member = tag as { computed?: boolean; property?: AnyNode & { name?: string } }
-  return (
-    !member.computed &&
-    member.property?.type === 'Identifier' &&
-    member.property.name !== undefined &&
-    WRITE_METHODS.has(member.property.name)
-  )
-}
-
-function isWriteNode(node: AnyNode): boolean {
-  if (node.type === 'CallExpression') {
-    return isWriteCall(node)
-  }
-  if (node.type === 'TaggedTemplateExpression') {
-    return isWriteTaggedTemplate(node)
-  }
-  return false
 }
 
 function isNode(value: unknown): value is AnyNode {
@@ -100,7 +69,7 @@ function scanWithin(root: unknown, reportNode: (node: AnyNode) => void): void {
       continue
     }
     visited.add(current)
-    if (isNode(current) && isWriteNode(current)) {
+    if (isNode(current) && isWriteCall(current)) {
       reportNode(current)
     }
     const record = current as Record<string, unknown>
@@ -124,7 +93,7 @@ function scanWithin(root: unknown, reportNode: (node: AnyNode) => void): void {
 export const noWriteInLoopRule: Rule = {
   meta: {
     docs: {
-      description: 'ループ・配列反復 callback の内部で Prisma の write を繰り返すことを禁止する'
+      description: 'ループ・配列反復 callback の内部で drizzle の write を繰り返すことを禁止する'
     }
   },
   create(context) {
@@ -153,7 +122,7 @@ export const noWriteInLoopRule: Rule = {
       CallExpression(node) {
         if (loopDepth > 0) {
           // ループ本体(ループ内に書かれた callback の body も含む)は語義的にループ内。
-          if (isWriteNode(node)) {
+          if (isWriteCall(node)) {
             report(node)
           }
           return
@@ -171,11 +140,6 @@ export const noWriteInLoopRule: Rule = {
               scanWithin(arg, report)
             }
           }
-        }
-      },
-      TaggedTemplateExpression(node) {
-        if (loopDepth > 0 && isWriteTaggedTemplate(node)) {
-          report(node)
         }
       }
     }

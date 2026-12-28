@@ -7,8 +7,9 @@ import type { Plugin } from './types.ts'
 import { enforceZodEntrypointRule } from './rules/enforce-zod-entrypoint.ts'
 import { noProcessEnvOutsideConfigRule } from './rules/no-process-env-outside-config.ts'
 import { enforceLoggerLiteralRule } from './rules/enforce-logger-literal.ts'
-import { noFindFirstRule } from './rules/no-find-first.ts'
+import { noAmbiguousFirstRule } from './rules/no-ambiguous-first.ts'
 import { noWriteInLoopRule } from './rules/no-write-in-loop.ts'
+import { requireWhereOnWriteRule } from './rules/require-where-on-write.ts'
 import { requireReturnResponseRule } from './rules/require-return-response.ts'
 import { noArrowComponentRule } from './rules/no-arrow-component.ts'
 import { noVitestImportRule } from './rules/no-vitest-import.ts'
@@ -30,8 +31,9 @@ const plugin: Plugin = {
     'no-process-env-outside-config': noProcessEnvOutsideConfigRule,
     'enforce-zod-entrypoint': enforceZodEntrypointRule,
     'enforce-logger-literal': enforceLoggerLiteralRule,
-    'no-find-first': noFindFirstRule,
+    'no-ambiguous-first': noAmbiguousFirstRule,
     'no-write-in-loop': noWriteInLoopRule,
+    'require-where-on-write': requireWhereOnWriteRule,
     'require-return-response': requireReturnResponseRule,
     'no-arrow-component': noArrowComponentRule,
     'no-vitest-import': noVitestImportRule,

@@ -9,6 +9,7 @@
     "target": "esnext",
     "module": "nodenext",
     "skipLibCheck": true,
+    "noUncheckedIndexedAccess": true,
     "rootDir": "./"
   },
   "exclude": ["dist", "node_modules", "**/*.test.ts"],

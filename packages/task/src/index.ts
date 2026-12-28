@@ -7,21 +7,23 @@ const { positionals } = parseArgs({
 })
 
 async function main() {
-  const command = positionals[0]
+  const command = positionals[0] ?? '(未指定)'
   logger.log({ label: 'task', body: 'start', meta: { command } })
 
   switch (command) {
     case 'migrate': {
+      const { loadDatabaseConfig } = await import('./config.js')
       const { migrate } = await import('./tasks/migrate/index.js')
-      await migrate()
+      const { url } = loadDatabaseConfig()
+      await migrate({ url })
       break
     }
     case 'hello': {
       const { loadDatabaseConfig } = await import('./config.js')
-      const { createClient } = await import('./lib/database.js')
+      const { createDb } = await import('shared/src/db')
       const { hello } = await import('./tasks/hello/index.js')
       const { url } = loadDatabaseConfig()
-      const dbClient = createClient(url)
+      const dbClient = createDb(url)
       try {
         const message = await hello({
           dbClient,
@@ -29,7 +31,7 @@ async function main() {
         })
         logger.log({ label: 'hello', body: message })
       } finally {
-        await dbClient.$disconnect()
+        await dbClient.$client.end()
       }
       break
     }

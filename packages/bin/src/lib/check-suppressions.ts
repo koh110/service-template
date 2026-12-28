@@ -4,7 +4,7 @@ import { join } from 'node:path'
 // suppression 監査 checker(issue #47)。
 // 方針: 抑制は「line scope + rule 名 + 理由」を基本形とし、file scope・rule 名
 // 欠落・@ts-ignore・理由なき @ts-expect-error を findings として報告する。
-// 生成物(src/generated、tsp-output)は対象外(生成 tool 側の出力のため)。
+// 生成物(src/generated、tsp-output、.next、.react-router)は対象外(生成 tool 側の出力のため)。
 // knip.jsonc / .gitleaks.toml の ignore・allowlist は理由コメント必須(agents/static-analysis.md)。
 export type SuppressionFinding = {
   file: string
@@ -19,7 +19,14 @@ export type SuppressionResult = {
 }
 
 const SCAN_ROOTS = ['packages', 'lint-rules', 'scripts'] as const
-const EXCLUDED_SEGMENTS = ['node_modules', 'dist', 'generated', 'tsp-output'] as const
+const EXCLUDED_SEGMENTS = [
+  'node_modules',
+  'dist',
+  'generated',
+  'tsp-output',
+  '.next',
+  '.react-router'
+] as const
 // この checker 自身の source には検出 token の sample 文字列が含まれるため scan 対象外にする
 const EXCLUDED_BASENAMES: string[] = ['check-suppressions.ts', 'check-suppressions.test.ts']
 const SOURCE_EXTENSIONS = ['.ts', '.tsx', '.js', '.mjs', '.mts'] as const

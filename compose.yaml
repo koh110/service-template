@@ -23,6 +23,10 @@ services:
       POSTGRES_USER: "test_username"
       POSTGRES_PASSWORD: "test_randompassword"
       POSTGRES_DB: "test_db"
+    # test は実行のたびに DB を作り直すので、データを残さずメモリに置く。
+    # 指定しないと名前のない volume が作られ、docker compose down では消えずに残る。
+    tmpfs:
+      - /var/lib/postgresql/data
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U test_username -d test_db"]
       interval: 5s

@@ -119,6 +119,28 @@ test('生成物 directory と checker 自身は scan から除外する', () => 
   }
 })
 
+test('build が作る .next と .react-router は除外し、同じ package の source は検出する', () => {
+  const generated = ['/* eslint-disable */', '// @ts-ignore', 'export const x = 1', ''].join('\n')
+  const repo = fixtureRepo({
+    'packages/client/.next/server/chunks/runtime.js': generated,
+    'packages/client/.next/standalone/packages/client/.next/types/validator.ts': generated,
+    'packages/spa/.react-router/types/app/+types/root.ts': generated,
+    'packages/client/src/page.ts': ['// @ts-ignore', 'export const y = 1', ''].join('\n')
+  })
+  try {
+    const result = checkSuppressions(repo)
+    assert.deepEqual(
+      result.findings.map((finding) => {
+        return { file: finding.file, line: finding.line }
+      }),
+      [{ file: 'packages/client/src/page.ts', line: 1 }]
+    )
+    assert.equal(result.inventory['source files scanned'], 1)
+  } finally {
+    rmSync(repo, { recursive: true, force: true })
+  }
+})
+
 test('knip.jsonc の ignore entry は理由 comment 必須', () => {
   const repo = fixtureRepo({
     'knip.jsonc': [

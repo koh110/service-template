@@ -68,7 +68,7 @@
 - gitleaks の allowlist は `.gitleaks.toml` へ理由コメント付きでのみ追加する
 - knip ignore entry と gitleaks allowlist entry の理由 comment 欠落は suppression checker が検出する(entry 直前か同一行の comment を基準)
 - source 内 suppression の基準は line scope(`oxlint-disable-next-line` 等)+ rule 名 + 理由。file scope の disable・rule 名欠落・`@ts-ignore`・理由なき `@ts-expect-error` は suppression checker が findings として報告する
-- 生成物(`src/generated`、`tsp-output`)は生成 tool 由来の suppression があるため scan 対象外。抑制追加時は review 対象
+- 生成物(`src/generated`、`tsp-output`、`.next`、`.react-router`)は生成 tool 由来の suppression があるため scan 対象外。抑制追加時は review 対象
 
 ## config・編集時の実測前提
 

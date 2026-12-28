@@ -10,8 +10,9 @@ import { requireValidatorForParamQueryRule } from './rules/require-validator-for
 import { noProcessEnvOutsideConfigRule } from './rules/no-process-env-outside-config.ts'
 import { enforceZodEntrypointRule } from './rules/enforce-zod-entrypoint.ts'
 import { enforceLoggerLiteralRule } from './rules/enforce-logger-literal.ts'
-import { noFindFirstRule } from './rules/no-find-first.ts'
+import { noAmbiguousFirstRule } from './rules/no-ambiguous-first.ts'
 import { noWriteInLoopRule } from './rules/no-write-in-loop.ts'
+import { requireWhereOnWriteRule } from './rules/require-where-on-write.ts'
 import { noVitestImportRule } from './rules/no-vitest-import.ts'
 import { truncateTablesInBeforeAllRule } from './rules/truncate-tables-in-before-all.ts'
 import { noMockInGlobalSetupRule } from './rules/no-mock-in-global-setup.ts'
@@ -204,30 +205,123 @@ tester.run('enforce-logger-literal', enforceLoggerLiteralRule, {
   ]
 })
 
-tester.run('no-find-first', noFindFirstRule, {
+tester.run('no-ambiguous-first', noAmbiguousFirstRule, {
   valid: [
-    // 準拠: 一意制約を使った findUnique
+    // 準拠: 一意な列で絞り込む(limit を付けない)
     {
-      code: 'tx.user.findUnique({ where: { id } })',
+      code: 'tx.select({ id: tables.user.id }).from(tables.user).where(eq(tables.user.id, id))',
       filename: 'packages/api/src/features/user/db.ts'
     },
     // 対象外: 並び順で 1 件を選ぶことが要件(orderBy あり)
     {
-      code: "tx.user.findFirst({ where: { name }, orderBy: { created_at: 'desc' } })",
+      code: 'tx.select().from(tables.user).orderBy(desc(tables.user.created_at)).limit(1)',
+      filename: 'packages/api/src/features/user/db.ts'
+    },
+    {
+      code: 'tx.select().from(tables.user).limit(1).orderBy(desc(tables.user.created_at))',
+      filename: 'packages/api/src/features/user/db.ts'
+    },
+    {
+      code: 'db.query.user.findFirst({ where, orderBy: [desc(tables.user.created_at)] })',
+      filename: 'packages/api/src/features/user/db.ts'
+    },
+    // 対象外: 1 件を特定する取得ではない
+    {
+      code: 'tx.select().from(tables.user).limit(50)',
+      filename: 'packages/api/src/features/user/db.ts'
+    },
+    // 対象外: DB の query ではない limit
+    { code: 'limiter.limit(1)', filename: 'packages/api/src/features/user/db.ts' },
+    // 限界: limit を付けずに先頭だけを取り出す書き方は、列が一意かを判定できないため検出しない
+    {
+      code: 'const [row] = await tx.select().from(tables.user).where(eq(tables.user.name, name))',
       filename: 'packages/api/src/features/user/db.ts'
     }
   ],
   invalid: [
     {
-      code: 'tx.user.findFirst({ where: { name } })',
+      code: 'tx.select().from(tables.user).where(eq(tables.user.name, name)).limit(1)',
+      filename: 'packages/api/src/features/user/db.ts',
+      errors: 1
+    },
+    // 外側の query の orderBy は、subquery の limit(1) の並び順を決めない
+    {
+      code: 'tx.select().from(tables.user).where(eq(tables.user.id, tx.select({ id: tables.post.user_id }).from(tables.post).limit(1))).orderBy(tables.user.id)',
+      filename: 'packages/api/src/features/user/db.ts',
+      errors: 1
+    },
+    {
+      code: 'db.query.user.findFirst({ where: eq(tables.user.name, name) })',
+      filename: 'packages/api/src/features/user/db.ts',
+      errors: 1
+    },
+    {
+      code: 'db.query.user.findFirst()',
       filename: 'packages/api/src/features/user/db.ts',
       errors: 1
     },
     // 変数渡しは orderBy の有無を判定できないため違反
     {
-      code: 'tx.user.findFirst(args)',
+      code: 'db.query.user.findFirst(args)',
       filename: 'packages/api/src/features/user/db.ts',
       errors: 1
+    }
+  ]
+})
+
+tester.run('require-where-on-write', requireWhereOnWriteRule, {
+  valid: [
+    {
+      code: "import * as tables from 'shared/src/tables'; await tx.update(tables.user).set({ name }).where(eq(tables.user.id, id))",
+      filename: 'packages/api/src/features/user/db.ts'
+    },
+    {
+      code: "import * as tables from 'shared/src/tables'; await tx.delete(tables.user).where(eq(tables.user.id, id)).returning()",
+      filename: 'packages/api/src/features/user/db.ts'
+    },
+    // 準拠: 全行が対象であることを明示している
+    {
+      code: "import * as tables from 'shared/src/tables'; await tx.delete(tables.user).where(sql`true`)",
+      filename: 'packages/task/src/tasks/sweep/index.ts'
+    },
+    // 対象外: DB 以外の delete / update
+    {
+      code: "import * as tables from 'shared/src/tables'; cache.delete(key); hash.update(chunk); app.delete('/api/user/:id', handler)",
+      filename: 'packages/api/src/handlers/user/index.ts'
+    },
+    // 限界: table を引数で受け取る場合は検出しない
+    {
+      code: "import * as tables from 'shared/src/tables'; async function clear(table) { await tx.delete(table) }",
+      filename: 'packages/api/src/features/user/db.ts'
+    }
+  ],
+  invalid: [
+    {
+      code: "import * as tables from 'shared/src/tables'; await tx.update(tables.user).set({ name })",
+      filename: 'packages/api/src/features/user/db.ts',
+      errors: 1
+    },
+    {
+      code: "import * as tables from 'shared/src/tables'; await tx.update(tables.user).set({ name }).returning()",
+      filename: 'packages/api/src/features/user/db.ts',
+      errors: 1
+    },
+    {
+      code: "import * as tables from 'shared/src/tables'; await tx.delete(tables.user)",
+      filename: 'packages/api/src/features/user/db.ts',
+      errors: 1
+    },
+    // 引数の中の where は、外側の update の対象を絞り込まない
+    {
+      code: "import * as tables from 'shared/src/tables'; await tx.update(tables.user).set({ name: tx.select().from(tables.post).where(eq(tables.post.id, id)) })",
+      filename: 'packages/api/src/features/user/db.ts',
+      errors: 1
+    },
+    // named import(別名を含む)でも検出する
+    {
+      code: "import { user, post as postTable } from 'shared/src/tables'; await tx.delete(user); await tx.delete(postTable)",
+      filename: 'packages/api/src/features/user/db.ts',
+      errors: 2
     }
   ]
 })
@@ -303,12 +397,12 @@ tester.run('no-write-in-loop', noWriteInLoopRule, {
   valid: [
     // 準拠: ループ外のバッチ write
     {
-      code: 'async function createUsers(users) { return prisma.user.createMany({ data: users }) }',
+      code: 'async function createUsers(users) { return tx.insert(tables.user).values(users) }',
       filename: 'packages/api/src/features/user/db.ts'
     },
-    // 対象外: ループ内の read(find)はこのルールの禁止対象ではない(AGENTS.md の禁止対象は INSERT/UPDATE/DELETE)
+    // 対象外: ループ内の read はこのルールの禁止対象ではない(AGENTS.md の禁止対象は INSERT/UPDATE/DELETE)
     {
-      code: 'for (const id of ids) { tx.user.findUnique({ where: { id } }) }',
+      code: 'for (const id of ids) { await tx.select().from(tables.user).where(eq(tables.user.id, id)) }',
       filename: 'packages/api/src/features/user/db.ts'
     },
     // 対象外: 反復 callback 内に関数 literal を渡しているが write はない
@@ -316,14 +410,14 @@ tester.run('no-write-in-loop', noWriteInLoopRule, {
       code: 'const ids = rows.map((row) => row.id)',
       filename: 'packages/api/src/features/user/db.ts'
     },
-    // 準拠: 単一の $transaction 配列でバッチ投入(ループではない)
+    // 準拠: 件数が決まっている write を並べる(ループではない)
     {
-      code: 'prisma.$transaction([prisma.user.create({ data: a }), prisma.user.create({ data: b })])',
+      code: 'await Promise.all([tx.insert(tables.user).values(a), tx.insert(tables.post).values(b)])',
       filename: 'packages/api/src/features/user/db.ts'
     },
     // 対象外: setInterval の callback(周期実行であり反復 write ではない)
     {
-      code: 'setInterval(() => { prisma.user.create({ data }) }, 60000)',
+      code: 'setInterval(() => { tx.insert(tables.user).values(data) }, 60000)',
       filename: 'packages/task/src/tasks/sweep/index.ts'
     },
     // 限界: callback が変数経由(function literal として見えない)は検出しない
@@ -331,35 +425,40 @@ tester.run('no-write-in-loop', noWriteInLoopRule, {
   ],
   invalid: [
     {
-      code: 'for (const user of users) { await prisma.user.create({ data: user }) }',
+      code: 'for (const user of users) { await tx.insert(tables.user).values(user) }',
       filename: 'packages/api/src/features/user/db.ts',
       errors: 1
     },
     {
-      code: 'for (const id of ids) { await tx.user.update({ where: { id }, data: { active: true } }) }',
+      code: 'for (const id of ids) { await tx.update(tables.user).set({ name }).where(eq(tables.user.id, id)) }',
       filename: 'packages/api/src/features/user/db.ts',
       errors: 1
     },
     {
-      code: 'ids.forEach(async (id) => { await prisma.user.delete({ where: { id } }) })',
+      code: 'ids.forEach(async (id) => { await tx.delete(tables.user).where(eq(tables.user.id, id)) })',
       filename: 'packages/api/src/features/user/db.ts',
       errors: 1
     },
     // Promise.all + map の callback 内 write も反復 write
     {
-      code: 'await Promise.all(ids.map((id) => prisma.user.delete({ where: { id } })))',
+      code: 'await Promise.all(ids.map((id) => tx.delete(tables.user).where(eq(tables.user.id, id))))',
       filename: 'packages/api/src/features/user/db.ts',
       errors: 1
     },
-    // tagged template 形式の $executeRaw もループ内で検出
+    // execute に渡した raw SQL もループ内で検出
     {
-      code: 'while (pending.length) { await db.$executeRaw`DELETE FROM sessions WHERE id = ${pending.pop()}` }',
+      code: 'while (pending.length) { await db.execute(sql`DELETE FROM sessions WHERE id = ${pending.pop()}`) }',
+      filename: 'packages/task/src/tasks/sweep/index.ts',
+      errors: 1
+    },
+    {
+      code: 'for (const view of views) { await db.refreshMaterializedView(view) }',
       filename: 'packages/task/src/tasks/sweep/index.ts',
       errors: 1
     },
     // 多重ループでも write 1 件につき 1 報告
     {
-      code: 'for (const id of ids) { for (const role of roles) { await prisma.userRole.upsert({ where: { userId: id, role }, create: {}, update: {} }) } }',
+      code: 'for (const id of ids) { for (const role of roles) { await tx.insert(tables.user_role).values({ user_id: id, role }).onConflictDoNothing() } }',
       filename: 'packages/api/src/features/user/db.ts',
       errors: 1
     }
@@ -379,7 +478,7 @@ tester.run('no-vitest-import', noVitestImportRule, {
       filename: 'packages/api/test/globalSetup.ts'
     },
     {
-      code: "import { Prisma } from 'shared/src/prisma'",
+      code: "import * as tables from 'shared/src/tables'",
       filename: 'packages/api/test/seeds/user.ts'
     },
     // 対象外: テストファイル・test/ 配下以外での vitest import(この rule は test 関連だけ見る)

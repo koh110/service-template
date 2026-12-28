@@ -6,9 +6,8 @@ import { accessLogMiddleware, corsMiddleware } from './lib/middleware.js'
 import type { ProblemDetails } from './lib/wrap.js'
 import { handleError } from './lib/wrap.js'
 
-export async function createApp() {
+export function createApp() {
   const dbClient = createClient()
-  await dbClient.$connect()
 
   const app = new Hono()
   app.use(accessLogMiddleware())

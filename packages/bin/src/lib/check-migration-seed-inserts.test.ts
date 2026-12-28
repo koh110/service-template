@@ -15,14 +15,17 @@ function fixture(name: string, files: Record<string, string>): string {
   return root
 }
 
-const MIGRATION = 'packages/shared/prisma/migrations/20260101000000_test/migration.sql'
+const MIGRATION = 'packages/shared/drizzle/0001_test.sql'
 
 test('seed INSERT が無い migration は findings 0', () => {
   const root = fixture('clean', {
     [MIGRATION]: [
-      '-- CreateTable',
-      'CREATE TABLE "User" ("id" INTEGER PRIMARY KEY AUTOINCREMENT, "email" TEXT NOT NULL);',
-      'CREATE UNIQUE INDEX "User_email_key" ON "User"("email");'
+      'CREATE TABLE "user" (',
+      '\t"id" serial PRIMARY KEY NOT NULL,',
+      '\t"email" text NOT NULL',
+      ');',
+      '--> statement-breakpoint',
+      'CREATE UNIQUE INDEX "user_email_key" ON "user" USING btree ("email");'
     ].join('\n')
   })
   const result = checkMigrationSeedInserts(root)
@@ -33,8 +36,8 @@ test('seed INSERT が無い migration は findings 0', () => {
 test('seed 用 INSERT を検出する(file・line を報告)', () => {
   const root = fixture('seed', {
     [MIGRATION]: [
-      'CREATE TABLE "User" ("id" INTEGER PRIMARY KEY);',
-      'INSERT INTO "User" (id) VALUES (1);'
+      'CREATE TABLE "user" ("id" serial PRIMARY KEY NOT NULL);--> statement-breakpoint',
+      'INSERT INTO "user" (id) VALUES (1);'
     ].join('\n')
   })
   const result = checkMigrationSeedInserts(root)
@@ -47,7 +50,7 @@ test('seed 用 INSERT を検出する(file・line を報告)', () => {
 
 test('小文字表記の insert into も検出する', () => {
   const root = fixture('lower', {
-    [MIGRATION]: 'insert into "User" (id) values (1);'
+    [MIGRATION]: 'insert into "user" (id) values (1);'
   })
   const result = checkMigrationSeedInserts(root)
   assert.equal(result.findings.length, 1)
@@ -55,7 +58,7 @@ test('小文字表記の insert into も検出する', () => {
 
 test('複数 line に split された INSERT は開始 line で報告する', () => {
   const root = fixture('split', {
-    [MIGRATION]: 'INSERT INTO\n"User" (id) VALUES (1);'
+    [MIGRATION]: 'INSERT INTO\n"user" (id) VALUES (1);'
   })
   const result = checkMigrationSeedInserts(root)
   assert.equal(result.findings.length, 1)
@@ -64,38 +67,37 @@ test('複数 line に split された INSERT は開始 line で報告する', ()
 
 test('comment 内の INSERT は検出しない', () => {
   const root = fixture('comment', {
-    [MIGRATION]: '-- INSERT INTO "User" VALUES (1);\nSELECT 1; -- INSERT INTO "x" trailing'
+    [MIGRATION]: '-- INSERT INTO "user" VALUES (1);\nSELECT 1; -- INSERT INTO "x" trailing'
   })
   const result = checkMigrationSeedInserts(root)
   assert.equal(result.findings.length, 0)
 })
 
-test('prisma redefinition の copy INSERT は除外する', () => {
-  const root = fixture('redef', {
-    [MIGRATION]: [
-      'CREATE TABLE "new_User" ("id" INTEGER PRIMARY KEY, "email" TEXT NOT NULL);',
-      'INSERT INTO "new_User" ("id", "email") SELECT "id", "email" FROM "User";',
-      'DROP TABLE "User";',
-      'ALTER TABLE "new_User" RENAME TO "User";'
-    ].join('\n')
+test('別 table からの copy INSERT も、allow marker が無ければ検出する', () => {
+  const root = fixture('copy', {
+    [MIGRATION]: 'INSERT INTO "new_user" ("id") SELECT "id" FROM "user";'
   })
   const result = checkMigrationSeedInserts(root)
-  assert.equal(result.findings.length, 0)
-  assert.equal(result.exitCode, 0)
+  assert.equal(result.findings.length, 1)
+  assert.equal(result.exitCode, 1)
 })
 
 test('allow marker を含む file は skip する', () => {
   const root = fixture('allow', {
     [MIGRATION]:
-      '-- seed-inserts-allow: 既存行への backfill (owner 承認済み)\nINSERT INTO "User" (id) VALUES (1);'
+      '-- seed-inserts-allow: 既存行への backfill (owner 承認済み)\nINSERT INTO "user" (id) VALUES (1);'
   })
   const result = checkMigrationSeedInserts(root)
   assert.equal(result.findings.length, 0)
 })
 
-test('migrations 配下が無い repository は findings 0', () => {
-  const root = fixture('nodir', { 'packages/shared/package.json': '{}' })
-  const result = checkMigrationSeedInserts(root)
-  assert.equal(result.findings.length, 0)
-  assert.equal(result.exitCode, 0)
+test('検査する migration が 1 件も無ければ失敗する', () => {
+  const noDirectory = fixture('nodir', { 'packages/shared/package.json': '{}' })
+  const noSql = fixture('nosql', { 'packages/shared/drizzle/meta/_journal.json': '{}' })
+  for (const root of [noDirectory, noSql]) {
+    const result = checkMigrationSeedInserts(root)
+    assert.equal(result.findings.length, 1)
+    assert.match(result.findings[0]?.message ?? '', /見つかりません/)
+    assert.equal(result.exitCode, 1)
+  }
 })

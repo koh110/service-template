@@ -1,3 +1,5 @@
+import { createDb } from 'shared/src/db'
+import * as tables from 'shared/src/tables'
 import { expect, test } from 'vite-plus/test'
 import { REDACTED, UNSUPPORTED, isSensitiveKey, redactMeta, serializeError } from './redact.js'
 
@@ -94,6 +96,25 @@ test('serializeError does not leak arbitrary enumerable properties of an error',
   expect(JSON.stringify(actual)).not.toContain('super-secret-token')
   expect(JSON.stringify(actual)).not.toContain('access-token-value')
   expect(JSON.stringify(actual)).not.toContain('p@ssw0rd')
+})
+
+test('serializeError drops the values bound to a failed drizzle query', async () => {
+  // client が実際に投げる error で確かめる。接続できない宛先を使うので DB は要らない
+  const dbClient = createDb('postgresql://127.0.0.1:1/unreachable')
+  const error: unknown = await dbClient
+    .insert(tables.user)
+    .values({ name: 'secret-name' })
+    .catch((e: unknown) => {
+      return e
+    })
+  expect(`${error}`).toContain('secret-name')
+
+  const actual = serializeError(error)
+
+  expect(actual.message).toContain('Failed query: insert into "user"')
+  expect(actual.stack).toContain('Failed query: insert into "user"')
+  expect(actual.cause?.message).toContain('ECONNREFUSED')
+  expect(JSON.stringify(actual)).not.toContain('secret-name')
 })
 
 test('serializeError follows the cause chain within a bounded depth', () => {

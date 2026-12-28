@@ -37,8 +37,8 @@
     "knip": "6.56.2"
   },
   "overrides": {
-    "@prisma/config": {
-      "effect": "3.22.1"
+    "@esbuild-kit/core-utils": {
+      "esbuild": ">0.24.2"
     },
     "@react-router/dev": {
       "vite": "npm:@voidzero-dev/vite-plus-core@8.3.8001"

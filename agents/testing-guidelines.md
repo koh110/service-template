@@ -24,25 +24,25 @@ DB を使うテストは vitest の worker 単位で並列実行される(`VITES
 一意制約のあるカラムに固定値(enum の特定の値など)を使わざるを得ず、`prefix` で一意化できない場合は、「指定した集合だけが存在する状態」へ収束させるイディオムを使う(既存データの削除 → 指定集合の作成、を毎回行うことで宣言順に依存しない):
 
 ```ts
-await dbClient.xxx.deleteMany({ where: { key: { notIn: desiredKeys } } })
-await dbClient.xxx.createMany({ data: desiredRows, skipDuplicates: true })
+await dbClient.delete(tables.xxx).where(notInArray(tables.xxx.key, desiredKeys))
+await dbClient.insert(tables.xxx).values(desiredRows).onConflictDoNothing()
 ```
 
 ## seed factory 規約
 
-DB モデル 1 つにつき `test/seeds/<table>.ts` を 1 ファイル用意し、`test/seeds/index.ts` から barrel export する。
+table 1 つにつき `test/seeds/<table>.ts` を 1 ファイル用意し、`test/seeds/index.ts` から barrel export する。
 
-- シグネチャは `(seed: Partial<Prisma.$<table>Payload['scalars']>, prefix: string = '') => ...` の 2 引数で統一する
+- シグネチャは `(seed: Partial<typeof tables.<table>.$inferSelect>, prefix: string = '') => ...` の 2 引数で統一する
 - unique 制約のあるカラム・識別に使うカラムには `prefix` と `randomUUID()` を前置し、テスト間の値衝突を避ける
 - 個別指定が無いフィールドは `??` でデフォルト値を補う
-- 戻り値には `satisfies Omit<Prisma.$<table>Payload['scalars'], 'id'>` を付け、必須カラムの指定漏れを tsc の時点で検出する(スキーマにカラムが追加されたのに factory 側の更新を忘れる、という事故を防ぐ)
+- 戻り値には `satisfies Omit<typeof tables.<table>.$inferSelect, 'id'>` を付け、カラムの指定漏れを tsc の時点で検出する(スキーマにカラムが追加されたのに factory 側の更新を忘れる、という事故を防ぐ)。`$inferInsert` は既定値のあるカラムを省略できる型なので、指定漏れを検出できない
 
 ```ts
 import { randomUUID } from 'node:crypto'
-import { Prisma } from 'shared/src/prisma'
+import type * as tables from 'shared/src/tables'
 
 export function createUserSeed(
-  seed: Partial<Prisma.$userPayload['scalars']>,
+  seed: Partial<typeof tables.user.$inferSelect>,
   prefix: string = ''
 ) {
   const random = randomUUID()
@@ -52,7 +52,7 @@ export function createUserSeed(
     name: seed.name ? `${prefix}_${seed.name}` : `${prefix}_${random}`,
     created_at: seed.created_at ?? now,
     updated_at: seed.updated_at ?? now
-  } satisfies Omit<Prisma.$userPayload['scalars'], 'id'>
+  } satisfies Omit<typeof tables.user.$inferSelect, 'id'>
 }
 ```
 

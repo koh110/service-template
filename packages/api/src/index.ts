@@ -6,7 +6,7 @@ import { logger } from './lib/logger/index.js'
 let server: ReturnType<typeof serve> | null = null
 
 async function main() {
-  const app = await createApp()
+  const app = createApp()
 
   server = serve(
     {

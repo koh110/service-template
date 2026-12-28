@@ -12,10 +12,9 @@ let dbClient: Awaited<ReturnType<typeof getTestDbClient>>
 
 beforeAll(async () => {
   dbClient = await getTestDbClient(process.env)
-  await dbClient.$connect()
 
   return async () => {
-    await dbClient.$disconnect()
+    await dbClient.$client.end()
   }
 })
 
@@ -29,7 +28,7 @@ vi.mock('./lib/database.js', async (importOriginal) => {
 })
 
 test('unmatched routes return an RFC 9457 problem details 404', async () => {
-  const app = await createApp()
+  const app = createApp()
   const res = await app.request('/no-such-route')
 
   expect(res.status).toBe(404)
@@ -41,7 +40,7 @@ test('unmatched routes return an RFC 9457 problem details 404', async () => {
 })
 
 test('missing Authorization header returns an RFC 9457 problem details 401', async () => {
-  const app = await createApp()
+  const app = createApp()
   const res = await app.request('/api/user')
 
   expect(res.status).toBe(401)
@@ -54,7 +53,7 @@ test('missing Authorization header returns an RFC 9457 problem details 401', asy
 })
 
 test('handler errors after successful authentication are not swallowed as 401', async () => {
-  const app = await createApp()
+  const app = createApp()
   const res = await app.request('/api/user/999999999', {
     method: 'PUT',
     headers: {

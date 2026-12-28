@@ -8,7 +8,7 @@ export default defineConfig({
     trailingComma: 'none'
   },
   lint: {
-    // 生成物(openapi-typescript / Prisma の出力)は生成器の書式に従うため対象外にする
+    // 生成物(openapi-typescript の出力)は生成器の書式に従うため対象外にする
     ignorePatterns: ['**/dist/**', '**/src/generated/**'],
     // api の handler / validator 実装規約(agents/api-contract.md)を機械的に強制する
     // カスタム JS plugin。ルールの有効化(severity)は overrides 側で
@@ -63,11 +63,12 @@ export default defineConfig({
         }
       },
       {
-        // Prisma で DB アクセスするパッケージ(agents/prisma-guidelines.md)。
+        // DB アクセスするパッケージ(agents/drizzle-guidelines.md)。
         files: ['packages/api/src/**', 'packages/task/src/**'],
         rules: {
-          'coding-style/no-find-first': 'error',
-          'coding-style/no-write-in-loop': 'error'
+          'coding-style/no-ambiguous-first': 'error',
+          'coding-style/no-write-in-loop': 'error',
+          'coding-style/require-where-on-write': 'error'
         }
       },
       {

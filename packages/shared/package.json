@@ -19,13 +19,17 @@
       "types": "./dist/src/db.d.ts",
       "default": "./dist/src/db.js"
     },
-    "./src/prisma": {
-      "types": "./dist/src/prisma.d.ts",
-      "default": "./dist/src/prisma.js"
+    "./src/migrate": {
+      "types": "./dist/src/migrate.d.ts",
+      "default": "./dist/src/migrate.js"
     },
     "./src/schema": {
       "types": "./dist/src/schema.d.ts",
       "default": "./dist/src/schema.js"
+    },
+    "./src/tables": {
+      "types": "./dist/src/tables.d.ts",
+      "default": "./dist/src/tables.js"
     }
   },
   "scripts": {
@@ -33,34 +37,34 @@
     "format-tsp": "tsp format \"**/*.tsp\"",
     "preopenapi-ts": "npm run compile",
     "openapi-ts": "openapi-typescript ./tsp-output/schema/openapi.yaml --output ./src/generated/schema.ts",
-    "prebuild": "concurrently \"npm run openapi-ts\" \"npm run db-generate\"",
+    "prebuild": "npm run openapi-ts",
     "build": "tsc --build tsconfig.json",
-    "db-generate": "prisma generate",
-    "db-migrate": "./bin/env.sh prisma migrate dev",
-    "db-migrate:deploy": "prisma migrate deploy",
-    "db-validate": "prisma validate",
-    "format-db": "prisma format",
+    "db-generate": "drizzle-kit generate",
+    "predb-migrate": "npm run build",
+    "db-migrate": "./bin/env.sh node dist/src/migrate-cli.js",
+    "db-migrate:deploy": "node dist/src/migrate-cli.js",
+    "db-validate": "./bin/check-migrations.sh",
     "test": "",
     "typecheck-bin": "tsc --noEmit -p tsconfig.bin.json",
-    "preformat": "npm run format-tsp && npm run format-db",
+    "preformat": "npm run format-tsp",
     "format": "vp fmt package.json src bin test --write",
     "format-check": "vp fmt package.json src bin test --check",
     "lint": "npm run compile && vp lint src bin test && node --experimental-strip-types ./bin/check-missing-4xx-responses.ts",
     "lint-fix": "vp lint src bin test --fix"
   },
   "dependencies": {
-    "@prisma/adapter-pg": "^7.9.1",
-    "@prisma/client": "^7.9.1",
-    "prisma": "^7.9.1"
+    "drizzle-orm": "^0.45.4",
+    "pg": "^8.23.1"
   },
   "devDependencies": {
     "@types/node": "^26.6.12",
+    "@types/pg": "^8.23.1",
     "@typespec/compiler": "^1.19.0",
     "@typespec/http": "^1.18.0",
     "@typespec/openapi": "^1.19.0",
     "@typespec/openapi3": "^1.19.0",
     "@typespec/rest": "^0.89.0",
-    "concurrently": "^10.1.0",
+    "drizzle-kit": "^0.31.11",
     "openapi-typescript": "^7.9.1",
     "typescript": "^7.0.2"
   },

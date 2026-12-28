@@ -1,4 +1,5 @@
 import type * as schema from 'shared/src/schema'
+import * as tables from 'shared/src/tables'
 import type { createClient } from '../../lib/database.js'
 import { dateToUnixTimestampSec } from '../../lib/util.js'
 
@@ -9,14 +10,14 @@ export async function listUser({
 }: {
   dbClient: ReturnType<typeof createClient>
 }): Promise<ListUserResponse> {
-  const res = await dbClient.user.findMany({
-    select: {
-      id: true,
-      name: true,
-      created_at: true,
-      updated_at: true
-    }
-  })
+  const res = await dbClient
+    .select({
+      id: tables.user.id,
+      name: tables.user.name,
+      created_at: tables.user.created_at,
+      updated_at: tables.user.updated_at
+    })
+    .from(tables.user)
 
   const user = res.map((e) => {
     return {

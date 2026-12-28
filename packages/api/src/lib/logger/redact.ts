@@ -1,3 +1,5 @@
+import { DrizzleQueryError } from 'drizzle-orm'
+
 /**
  * ログ出力を安全側に倒すための redaction ヘルパー。logger の単一入口
  * (`lib/logger/index.ts`)から呼ばれる想定で、直接 console へ書き出す実装は持たない。
@@ -118,6 +120,23 @@ function serializeNonError(value: unknown): SerializedError {
   return { name, message }
 }
 
+/**
+ * drizzle の query error は、SQL に渡した値(個人情報や credential がありうる)を message と
+ * stack に含む。SQL だけを残し、値は落とす。失敗の理由は cause 側の error にある。
+ */
+function omitQueryParams(error: Error) {
+  if (!(error instanceof DrizzleQueryError)) {
+    return { message: error.message, stack: error.stack }
+  }
+  const message = `Failed query: ${error.query}`
+  return {
+    message,
+    stack: error.stack?.replace(error.message, () => {
+      return message
+    })
+  }
+}
+
 function serializeErrorWithDepth(error: unknown, depth: number): SerializedError {
   if (!(error instanceof Error)) {
     return serializeNonError(error)
@@ -126,10 +145,11 @@ function serializeErrorWithDepth(error: unknown, depth: number): SerializedError
     error.cause !== undefined && depth < MAX_CAUSE_DEPTH
       ? serializeErrorWithDepth(error.cause, depth + 1)
       : undefined
-  const stack = trimStack(error.stack)
+  const { message, stack: rawStack } = omitQueryParams(error)
+  const stack = trimStack(rawStack)
   return {
     name: error.name,
-    message: error.message,
+    message,
     ...(stack === undefined ? {} : { stack }),
     ...(cause === undefined ? {} : { cause })
   }

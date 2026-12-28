@@ -21,7 +21,7 @@
 
 - 複数パッケージ(api/bin/client/shared)の実装がたまたま似ていても、それだけを理由に共通化しない(ルートに tsconfig.base.json を作って extends させる、logger/fetcher のような実装コードを shared に抽出する、など)
 - 各パッケージは実行コンテキストが異なる(Node ESM バックエンド、Next.js フロントエンド、dev専用CLI 等)。今の実装が偶然似ている・フレームワーク非依存に書けているとしても、それは本質的な共通性の証明にはならない。重複を許容し、各パッケージを自己完結させる
-- shared に置いてよいのは、API契約やDBスキーマのようにフレームワーク・実装に関わらず常に同一であるべきもの(生成された OpenAPI schema 型、Prisma client、Result 型など)に限る
+- shared に置いてよいのは、API契約やDBスキーマのようにフレームワーク・実装に関わらず常に同一であるべきもの(生成された OpenAPI schema 型、Drizzle の table 定義と client、Result 型など)に限る
 - 共通化を提案する前に「client パッケージが全く別のフレームワークで書き直されたら、この共通化は成立するか?」と自問する
 
 ## JavaScript Guiedelines
@@ -45,15 +45,15 @@
 - 最新のバージョンに従った書き方をする
 - 推論できる型は推論を優先して採用し、再定義を禁じる
 - 可能な場合は必ず `as const` を記述する
-- 新しく型を手書きする前に `agents/type-inference.md` を読む(生成スキーマ・`ComponentProps`・Prisma payload から導出できないか確認する)
+- 新しく型を手書きする前に `agents/type-inference.md` を読む(生成スキーマ・`ComponentProps`・Drizzle の table 定義から導出できないか確認する)
 
 ## Testing Guidelines
 
 - `*.test.ts` やテスト補助ファイル(`test/` 配下の setup 等)を新規作成・編集するときは `agents/testing-guidelines.md` を読む(vitest ではなく vite-plus/test から import する理由、並列実行時の seed 設計、`describe` 禁止)
 
-## Prisma Guidelines
+## Drizzle Guidelines
 
-- `packages/shared/prisma/schema.prisma` を編集するとき、または DB アクセスを行う関数を追加/変更するときは `agents/prisma-guidelines.md` を読む(`onDelete` の使い分け、enum 化の基準、`tx` 引数パターン)
+- `packages/shared/src/tables.ts` を編集するとき、または DB アクセスを行う関数を追加/変更するときは `agents/drizzle-guidelines.md` を読む(`onDelete` の使い分け、enum 化の基準、transaction の受け渡し、migration の作り方)
 
 ## API Contract Guidelines
 
@@ -95,6 +95,8 @@
   - npm run lint -w shared
 - build
   - npm run build -w shared
+- migration の作成(`src/tables.ts` を変更したとき)
+  - npm run db-generate -w shared -- --name <name>
 - migration local
   - npm run db-migrate -w shared
 

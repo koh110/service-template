@@ -18,7 +18,7 @@
 | suppression checker (packages/bin, `npm run static-analysis:suppressions`)                      | source 内 lint/type suppression の棚卸し(inventory)と、基準外 suppression の検出                                            |
 | migration seed inserts checker (packages/bin, `npm run static-analysis:migration-seed-inserts`) | migration SQL の seed 用 INSERT 検出(job: `static-analysis-db.yml`)                                                         |
 | task structure checker (packages/bin, `npm run static-analysis:task-structure`) | task command・directory・lazy import の構造整合検査                                                          |
-| prisma validate (`npm run db-validate -w shared`)                                               | Prisma schema の validate(job: `static-analysis-db.yml`)                                                                    |
+| migration consistency (`npm run db-validate -w shared`)                                         | table 定義(`src/tables.ts`)の変更に対する migration の作り忘れの検出(job: `static-analysis-db.yml`)                         |
 | seed structure checker (packages/bin, `npm run static-analysis:seed-structure`)                 | seed factory の配置・signature・satisfies・barrel re-export の構造検査(issue #32)                                           |
 | local-only checker (packages/bin, `npm run static-analysis:local-only`) | ソースから検出した local/test 専用 implementation・guard・隣接する environment matrix contract test の構造検査(issue #46) |
 | verify wiring checker (packages/bin, `npm run static-analysis:verify-wiring`) | `npm run verify` が lint / lint rule tests / 全 static-analysis script を実行することを検査 |
@@ -41,10 +41,10 @@
 
 ## DB migration guards (issue #31)
 
-- migration SQL に seed 用 INSERT を書かない。`check-migration-seed-inserts` は `packages/shared/prisma/migrations/` 配下の `.sql` を走査し、`INSERT INTO` を statement 開始 line で報告する(小文字表記も検出)
-- prisma が table redefinition で生成する一時 table への copy INSERT(同一 line に `INSERT INTO "new_..." SELECT ... FROM ...` の signature)は除外する。複数 line に split された copy INSERT は除外できない
+- migration SQL に seed 用 INSERT を書かない。`check-migration-seed-inserts` は `packages/shared/drizzle/` 配下の `.sql` を走査し、`INSERT INTO` を statement 開始 line で報告する(小文字表記も検出)
+- 走査する `.sql` が 1 件も無い場合も失敗にする。migration の置き場所が変わったときに、対象 0 件のまま成功し続けるのを防ぐため
 - 正当な backfill INSERT には file 内へ `-- seed-inserts-allow` comment を置き file ごと skip する。marker の使用は owner 判断
-- schema の妥当性は `prisma validate`(`npm run db-validate -w shared`)を CI(`static-analysis-db.yml`)で検証する
+- table 定義と migration の一致は `npm run db-validate -w shared` を CI(`static-analysis-db.yml`)で検証する。比べるのは `drizzle/meta/` の snapshot なので、生成後に手で直した SQL の誤りは検出できない(実 DB に適用して確かめる)
 - 2 job は warn フェーズ。error 転換は「warn / error フェーズ」方針に従い別 PR + owner 承認
 
 ## seed factory 構造検査(issue #32)
@@ -53,18 +53,18 @@
 - 検査規則(agents/testing-guidelines.md の seed factory 規約の機械化):
   - barrel として `index.ts` が存在し、`index.ts` は re-export だけを置く(default export・factory 定義禁止)
   - seed ファイル(`<table>.ts`)は default export を持たず、`export function` の factory を 1 つ以上持つ
-  - factory の第 1 引数は `seed: Partial<Prisma.$<T>Payload['scalars']>`
-  - 戻り値は `satisfies Omit<Prisma.$<T>Payload['scalars'], 'id'>` を持ち、`<T>` は引数と一致
-  - ファイル名(`<table>`)は factory の `<T>` と一致(モデル 1 つにつき 1 ファイル)
+  - factory の第 1 引数は `seed: Partial<typeof tables.<T>.$inferSelect>`
+  - 戻り値は `satisfies Omit<typeof tables.<T>.$inferSelect, 'id'>` を持ち、`<T>` は引数と一致
+  - ファイル名(`<table>`)は factory の `<T>` と一致(table 1 つにつき 1 ファイル)
   - seed ファイルが export する factory 名は `index.ts` から re-export されている
-  - `test/seeds/` 以外の test 補助ファイルに factory pattern(`export function` + `satisfies Omit<Prisma.$<T>Payload['scalars'], 'id'>`)が現れたら配置違反
+  - `test/seeds/` 以外の test 補助ファイルに factory pattern(`export function` + `satisfies Omit<typeof tables.<T>.$inferSelect, 'id'>`)が現れたら配置違反
 - 検出は warn フェーズ(`seed structure (warn)` job + `|| echo` ガード)。error フェーズ化は issue #32 の解消判定と別 PR の承認で行う。
 
 ## suppression
 
 - 抑制は knip.jsonc に集約し、エントリごとに理由コメントを必須とする(フレームワーク/ランタイム由来の誤検知のみ認容)
 - 未使用 export・未使用 dependencyの抑制は禁止。fix か backlog への登録で扱う
-- 実行時要求への `ignoreDependencies`(例: generated client に対する `@prisma/client`)は理由コメント付きでのみ認容する
+- 実行時要求への `ignoreDependencies`(例: `.tsp` ファイルから読まれる `@typespec/*`)は理由コメント付きでのみ認容する
 - gitleaks の allowlist は `.gitleaks.toml` へ理由コメント付きでのみ追加する
 - knip ignore entry と gitleaks allowlist entry の理由 comment 欠落は suppression checker が検出する(entry 直前か同一行の comment を基準)
 - source 内 suppression の基準は line scope(`oxlint-disable-next-line` 等)+ rule 名 + 理由。file scope の disable・rule 名欠落・`@ts-ignore`・理由なき `@ts-expect-error` は suppression checker が findings として報告する

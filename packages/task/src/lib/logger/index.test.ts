@@ -90,7 +90,7 @@ test('redactMeta remains as a runtime last line of defense', () => {
     meta: leaked
   })
 
-  const [output] = logMock.mock.calls[0]
+  const [output] = logMock.mock.calls[0] ?? []
   expect(output).not.toContain('super-secret-token')
   expect(output).not.toContain('id-token-value')
   expect(JSON.parse(output)).toStrictEqual({
@@ -116,7 +116,7 @@ test('logger.error serializes an Error into a limited shape', () => {
   })
 
   expect(logMock).toHaveBeenCalledTimes(1)
-  const [output] = logMock.mock.calls[0]
+  const [output] = logMock.mock.calls[0] ?? []
   const parsed = JSON.parse(output)
   expect(parsed.level).toBe('ERROR')
   expect(parsed.label).toBe('task')
@@ -140,7 +140,7 @@ test('logger.error does not leak enumerable properties of an external error', ()
     error: new ProviderError('provider failed')
   })
 
-  const [output] = logMock.mock.calls[0]
+  const [output] = logMock.mock.calls[0] ?? []
   expect(output).not.toContain('super-secret-token')
   expect(output).not.toContain('refresh-token-value')
   expect(Object.keys(JSON.parse(output).error).sort()).toStrictEqual(['message', 'name', 'stack'])

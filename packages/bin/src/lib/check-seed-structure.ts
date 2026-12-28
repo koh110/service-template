@@ -6,11 +6,11 @@ import { join } from 'node:path'
 // 検査内容:
 //   1. barrel として index.ts が存在する
 //   2. seed ファイル(<table>.ts)は default export を持たず、`export function` の factory を 1 つ以上持つ
-//   3. factory の第 1 引数は `seed: Partial<Prisma.$<T>Payload['scalars']>` である
-//   4. 戻り値は `satisfies Omit<Prisma.$<T>Payload['scalars'], 'id'>` を持ち、<T> は引数と一致する
-//   5. seed ファイル名(<table>) は factory の <T> と一致する(モデル 1 つにつき 1 ファイル)
+//   3. factory の第 1 引数は `seed: Partial<typeof tables.<T>.$inferSelect>` である
+//   4. 戻り値は `satisfies Omit<typeof tables.<T>.$inferSelect, 'id'>` を持ち、<T> は引数と一致する
+//   5. seed ファイル名(<table>) は factory の <T> と一致する(table 1 つにつき 1 ファイル)
 //   6. seed ファイルが export する factory 名は index.ts から re-export されている
-//   7. test/seeds 配下以外の test 補助ファイルに factory pattern(export function + satisfies Omit<Prisma.$...>)
+//   7. test/seeds 配下以外の test 補助ファイルに factory pattern(export function + satisfies Omit<typeof tables.<T>.$inferSelect, ...>)
 //      が現れたら配置違反として検出する
 // 検出時は exit 1 (warn フェーズでは CI 側の continue-on-error / echo ガードで merge を止めない)。
 
@@ -18,9 +18,9 @@ export type SeedStructureFinding = { file: string; message: string }
 
 type SeedFunctionInfo = {
   name: string
-  // 引数仕様(第 1 引数 = seed: Partial<Prisma.$<T>Payload['scalars']>)に違反していれば違反理由
+  // 引数仕様(第 1 引数 = seed: Partial<typeof tables.<T>.$inferSelect>)に違反していれば違反理由
   signatureViolation: string | null
-  // 戻り値の satisfies 仕様(satisfies Omit<Prisma.$<T>Payload['scalars'], 'id'>)に違反していれば違反理由
+  // 戻り値の satisfies 仕様(satisfies Omit<typeof tables.<T>.$inferSelect, 'id'>)に違反していれば違反理由
   satisfiesViolation: string | null
   table: string | null
 }
@@ -54,23 +54,23 @@ function extractSeedFunctions(content: string): SeedFunctionInfo[] {
     }
     headers.push({ name, params, bodyStart: match.index + match[0].length })
   }
-  const firstArgRe = /^\s*seed:\s*Partial<Prisma\.\$([A-Za-z0-9_]+)Payload\['scalars'\]>/
+  const firstArgRe = /^\s*seed:\s*Partial<typeof tables\.([A-Za-z0-9_]+)\.\$inferSelect>/
   for (const header of headers) {
     const nextHeader = content.indexOf('export function', header.bodyStart)
     const body = content.slice(header.bodyStart, nextHeader < 0 ? content.length : nextHeader)
     const argMatch = firstArgRe.exec(header.params)
     const satisfiesMatch =
-      /satisfies Omit<Prisma\.\$([A-Za-z0-9_]+)Payload\['scalars'\], 'id'>/.exec(body)
+      /satisfies Omit<typeof tables\.([A-Za-z0-9_]+)\.\$inferSelect, 'id'>/.exec(body)
     let signatureViolation: string | null = null
     let satisfiesViolation: string | null = null
     if (argMatch === null) {
       signatureViolation =
-        "第 1 引数が `seed: Partial<Prisma.$<T>Payload['scalars']>` の形になっていない"
+        '第 1 引数が `seed: Partial<typeof tables.<T>.$inferSelect>` の形になっていない'
     }
     if (satisfiesMatch === null) {
-      satisfiesViolation = "戻り値に `satisfies Omit<Prisma.$<T>Payload['scalars'], 'id'>` が無い"
+      satisfiesViolation = "戻り値に `satisfies Omit<typeof tables.<T>.$inferSelect, 'id'>` が無い"
     } else if (argMatch !== null && satisfiesMatch[1] !== argMatch[1]) {
-      satisfiesViolation = `satisfies のモデル '${satisfiesMatch[1]}' が引数のモデル '${argMatch[1]}' と不一致`
+      satisfiesViolation = `satisfies の table '${satisfiesMatch[1]}' が引数の table '${argMatch[1]}' と不一致`
     }
     infos.push({
       name: header.name,
@@ -121,7 +121,7 @@ function checkSeedFile(
     ) {
       findings.push({
         file: relPath,
-        message: `ファイル名 '${baseName}' が factory '${info.name}' のモデル '${info.table}' と不一致(test/seeds/<table>.ts 配置)`
+        message: `ファイル名 '${baseName}' が factory '${info.name}' の table '${info.table}' と不一致(test/seeds/<table>.ts 配置)`
       })
     }
   }
@@ -202,10 +202,10 @@ export function checkSeedStructure(repoRoot: string): {
       const rel = join(pkgRel, abs.slice(repoRoot.length + pkgRel.length + 2))
       const content = readFileSync(abs, 'utf8')
       const misplaced = /export function (\w+)\(/.exec(content)
-      if (misplaced !== null && /satisfies Omit<Prisma\.\$\w+Payload\['scalars'\]/.test(content)) {
+      if (misplaced !== null && /satisfies Omit<typeof tables\.\w+\.\$inferSelect/.test(content)) {
         findings.push({
           file: rel,
-          message: `seed factory pattern(export function + satisfies Omit<Prisma.$<T>Payload['scalars'], 'id'>)が test/seeds/ 以外('${rel}')に存在する`
+          message: `seed factory pattern(export function + satisfies Omit<typeof tables.<T>.$inferSelect, 'id'>)が test/seeds/ 以外('${rel}')に存在する`
         })
       }
     }

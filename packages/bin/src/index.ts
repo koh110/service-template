@@ -105,6 +105,14 @@ async function main() {
     process.exitCode = result.exitCode
     return
   }
+  if (positionals[0] === 'check-destructive-migrations') {
+    const { checkDestructiveMigrations, printDestructiveMigrationFindings } =
+      await import('./lib/check-destructive-migrations.ts')
+    const result = checkDestructiveMigrations(process.cwd())
+    printDestructiveMigrationFindings(result)
+    process.exitCode = result.exitCode
+    return
+  }
   if (positionals[0] === 'check-seed-structure') {
     const { checkSeedStructure, printSeedStructureFindings } =
       await import('./lib/check-seed-structure.ts')

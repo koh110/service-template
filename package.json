@@ -36,7 +36,7 @@
   },
   "devDependencies": {
     "happy-dom": "^21.0.4",
-    "knip": "6.57.0"
+    "knip": "6.58.0"
   },
   "overrides": {
     "@esbuild-kit/core-utils": {

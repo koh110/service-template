@@ -17,6 +17,7 @@
 | ci triggers checker (packages/bin, `npm run static-analysis:ci-triggers`)                       | package CI の `x-ci-triggers` 宣言と `paths:` filter の整合(依存 graph・repository input)                                   |
 | suppression checker (packages/bin, `npm run static-analysis:suppressions`)                      | source 内 lint/type suppression の棚卸し(inventory)と、基準外 suppression の検出                                            |
 | migration seed inserts checker (packages/bin, `npm run static-analysis:migration-seed-inserts`) | migration SQL の seed 用 INSERT 検出(job: `static-analysis-db.yml`)                                                         |
+| destructive migrations checker (packages/bin, `npm run static-analysis:destructive-migrations`) | migration SQL の destructive 操作(DROP・type 変更・DEFAULT 無し NOT NULL 列追加・DML 等)を `requires-review` で報告(job: `static-analysis-db.yml`) |
 | task structure checker (packages/bin, `npm run static-analysis:task-structure`) | task command・directory・lazy import の構造整合検査                                                          |
 | migration consistency (`npm run db-validate -w shared`)                                         | table 定義(`src/tables.ts`)の変更に対する migration の作り忘れの検出(job: `static-analysis-db.yml`)                         |
 | seed structure checker (packages/bin, `npm run static-analysis:seed-structure`)                 | seed factory の配置・signature・satisfies・barrel re-export の構造検査(issue #32)                                           |
@@ -44,6 +45,7 @@
 - migration SQL に seed 用 INSERT を書かない。`check-migration-seed-inserts` は `packages/shared/drizzle/` 配下の `.sql` を走査し、`INSERT INTO` を statement 開始 line で報告する(小文字表記も検出)
 - 走査する `.sql` が 1 件も無い場合も失敗にする。migration の置き場所が変わったときに、対象 0 件のまま成功し続けるのを防ぐため
 - 正当な backfill INSERT には file 内へ `-- seed-inserts-allow` comment を置き file ごと skip する。marker の使用は owner 判断
+- destructive 操作(DROP TABLE / DROP COLUMN / type 変更 / DEFAULT を伴わない NOT NULL 列追加 / TRUNCATE / DELETE / UPDATE)は `check-destructive-migrations` が statement 開始 line で報告する。既存データへ影響しうるため review が必要(`requires-review`)。正当な操作には `-- destructive-migration-allow` comment を置き file ごと skip する。marker の使用は owner 判断
 - table 定義と migration の一致は `npm run db-validate -w shared` を CI(`static-analysis-db.yml`)で検証する。比べるのは `drizzle/meta/` の snapshot なので、生成後に手で直した SQL の誤りは検出できない(実 DB に適用して確かめる)
 - 2 job は warn フェーズ。error 転換は「warn / error フェーズ」方針に従い別 PR + owner 承認
 

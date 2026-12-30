@@ -97,6 +97,14 @@ async function main() {
     process.exitCode = result.exitCode
     return
   }
+  if (positionals[0] === 'check-package-boundaries') {
+    const { checkPackageBoundaries, printPackageBoundaryFindings } =
+      await import('./lib/check-package-boundaries.ts')
+    const result = checkPackageBoundaries(process.cwd())
+    printPackageBoundaryFindings(result)
+    process.exitCode = result.exitCode
+    return
+  }
   if (positionals[0] === 'check-migration-seed-inserts') {
     const { checkMigrationSeedInserts, printMigrationSeedFindings } =
       await import('./lib/check-migration-seed-inserts.ts')

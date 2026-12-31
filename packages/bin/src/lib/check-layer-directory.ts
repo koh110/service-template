@@ -35,7 +35,12 @@ function listFiles(dir: string, extensions: string[]): string[] {
     const abs = join(dir, entry.name)
     if (entry.isDirectory()) {
       found.push(...listFiles(abs, extensions))
-    } else if (entry.isFile() && extensions.some((ext) => entry.name.endsWith(ext))) {
+    } else if (
+      entry.isFile() &&
+      extensions.some((ext) => {
+        return entry.name.endsWith(ext)
+      })
+    ) {
       found.push(abs)
     }
   }
@@ -61,7 +66,9 @@ function isHandlersSpecifier(sourceFile: string, specifier: string): boolean {
     return false
   }
   const resolved = join(dirname(sourceFile), specifier)
-  const segments = resolved.split('/').filter((segment) => segment !== '.' && segment !== '')
+  const segments = resolved.split('/').filter((segment) => {
+    return segment !== '.' && segment !== ''
+  })
   return segments.includes('handlers')
 }
 

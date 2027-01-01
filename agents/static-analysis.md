@@ -24,6 +24,7 @@
 | seed structure checker (packages/bin, `npm run static-analysis:seed-structure`)                 | seed factory の配置・signature・satisfies・barrel re-export の構造検査(issue #32)                                           |
 | local-only checker (packages/bin, `npm run static-analysis:local-only`) | ソースから検出した local/test 専用 implementation・guard・隣接する environment matrix contract test の構造検査(issue #46) |
 | verify wiring checker (packages/bin, `npm run static-analysis:verify-wiring`) | `npm run verify` が lint / lint rule tests / 全 static-analysis script を実行することを検査 |
+| env contract checker (packages/bin, `npm run static-analysis:env-contract`) | `policy/env.json` と `process.env` 使用箇所・`.env.sample` の整合、public / server-only・secret の境界検査(issue #35, warn フェーズ) |
 
 `verify wiring` は実行scriptの到達性だけを検査し、自然言語の規約文をIDや `human-only` 注釈へ分類しない。規約文の意味・適用範囲・人間判断の要否は通常のレビューで扱う。
 

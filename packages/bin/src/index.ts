@@ -129,5 +129,13 @@ async function main() {
     process.exitCode = result.exitCode
     return
   }
+  if (positionals[0] === 'check-api-contract') {
+    const { checkApiContract, printApiContractFindings } =
+      await import('./lib/check-api-contract.ts')
+    const result = checkApiContract(process.cwd())
+    printApiContractFindings(result)
+    process.exitCode = result.exitCode
+    return
+  }
 }
 main().catch(console.error)

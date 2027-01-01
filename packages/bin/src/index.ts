@@ -53,6 +53,14 @@ async function main() {
     process.exitCode = result.exitCode
     return
   }
+  if (positionals[0] === 'check-client-boundary') {
+    const { checkClientBoundary, printClientBoundaryFindings } =
+      await import('./lib/check-client-boundary.ts')
+    const result = checkClientBoundary(process.cwd())
+    printClientBoundaryFindings(result)
+    process.exitCode = result.exitCode
+    return
+  }
   if (positionals[0] === 'check-local-only') {
     const { checkLocalOnly, printLocalOnlyFindings } = await import('./lib/check-local-only.ts')
     const result = checkLocalOnly(process.cwd())

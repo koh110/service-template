@@ -22,6 +22,7 @@
 | package boundary checker (packages/bin, `npm run static-analysis:package-boundaries`) | package 間の依存方向(api / client / spa / task / bin ──→ shared のみ)、shared の公開 entrypoint・generated direct import・package root を超える relative import の検査(issue #30, warn フェーズ) |
 | migration consistency (`npm run db-validate -w shared`)                                         | table 定義(`src/tables.ts`)の変更に対する migration の作り忘れの検出(job: `static-analysis-db.yml`)                         |
 | seed structure checker (packages/bin, `npm run static-analysis:seed-structure`)                 | seed factory の配置・signature・satisfies・barrel re-export の構造検査(issue #32)                                           |
+| client boundary checker (packages/bin, `npm run static-analysis:client-boundary`) | client component の server-only import・`/api/` 直 fetch・`.detail` 直接参照・`useActionState` 検査(issue #40, warn フェーズ) |
 | local-only checker (packages/bin, `npm run static-analysis:local-only`) | ソースから検出した local/test 専用 implementation・guard・隣接する environment matrix contract test の構造検査(issue #46) |
 | verify wiring checker (packages/bin, `npm run static-analysis:verify-wiring`) | `npm run verify` が lint / lint rule tests / 全 static-analysis script を実行することを検査 |
 

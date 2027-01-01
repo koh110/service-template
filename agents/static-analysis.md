@@ -19,6 +19,7 @@
 | migration seed inserts checker (packages/bin, `npm run static-analysis:migration-seed-inserts`) | migration SQL の seed 用 INSERT 検出(job: `static-analysis-db.yml`)                                                         |
 | destructive migrations checker (packages/bin, `npm run static-analysis:destructive-migrations`) | migration SQL の destructive 操作(DROP・type 変更・DEFAULT 無し NOT NULL 列追加・DML 等)を `requires-review` で報告(job: `static-analysis-db.yml`) |
 | task structure checker (packages/bin, `npm run static-analysis:task-structure`) | task command・directory・lazy import の構造整合検査                                                          |
+| docker invariants checker (packages/bin, `npm run static-analysis:docker-invariants`) | `packages/*/Dockerfile` final stage の non-root USER・NODE_ENV/APP_ENV=production・`npm ci --omit=dev`・PORT/EXPOSE 整合検査(issue #42, warn フェーズ) |
 | package boundary checker (packages/bin, `npm run static-analysis:package-boundaries`) | package 間の依存方向(api / client / spa / task / bin ──→ shared のみ)、shared の公開 entrypoint・generated direct import・package root を超える relative import の検査(issue #30, warn フェーズ) |
 | migration consistency (`npm run db-validate -w shared`)                                         | table 定義(`src/tables.ts`)の変更に対する migration の作り忘れの検出(job: `static-analysis-db.yml`)                         |
 | seed structure checker (packages/bin, `npm run static-analysis:seed-structure`)                 | seed factory の配置・signature・satisfies・barrel re-export の構造検査(issue #32)                                           |

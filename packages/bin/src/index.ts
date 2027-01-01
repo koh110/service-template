@@ -97,6 +97,14 @@ async function main() {
     process.exitCode = result.exitCode
     return
   }
+  if (positionals[0] === 'check-docker-invariants') {
+    const { checkDockerInvariants, printDockerInvariantFindings } =
+      await import('./lib/check-docker-invariants.ts')
+    const result = checkDockerInvariants(process.cwd())
+    printDockerInvariantFindings(result)
+    process.exitCode = result.exitCode
+    return
+  }
   if (positionals[0] === 'check-package-boundaries') {
     const { checkPackageBoundaries, printPackageBoundaryFindings } =
       await import('./lib/check-package-boundaries.ts')

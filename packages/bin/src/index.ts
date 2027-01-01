@@ -121,6 +121,14 @@ async function main() {
     process.exitCode = result.exitCode
     return
   }
+  if (positionals[0] === 'check-env-contract') {
+    const { checkEnvContract, printEnvContractFindings } =
+      await import('./lib/check-env-contract.ts')
+    const result = checkEnvContract(process.cwd())
+    printEnvContractFindings(result)
+    process.exitCode = result.exitCode
+    return
+  }
   if (positionals[0] === 'check-seed-structure') {
     const { checkSeedStructure, printSeedStructureFindings } =
       await import('./lib/check-seed-structure.ts')

@@ -65,7 +65,9 @@ export function extractEnvUsages(content: string): string[] {
   // コメント行の例示(process.env.X の字面)を検出しないよう、行コメントを除く
   const stripped = content
     .split('\n')
-    .filter((line) => !line.trimStart().startsWith('//'))
+    .filter((line) => {
+      return !line.trimStart().startsWith('//')
+    })
     .join('\n')
   const names = new Set<string>()
   for (const match of stripped.matchAll(/process\.env\.([A-Z_][A-Z0-9_]*)/g)) {
@@ -121,7 +123,9 @@ function isPlaceholderValue(value: string): boolean {
   return (
     /^(<[^>]*>|\*\*\*+|x{3,}|\.{3,}|todo|tbd|change[-_ ]?me|your[-_ ]?.*|example.*|placeholder.*|dummy.*|test[-_ ]?.*)$/.test(
       lower
-    ) || lower.includes('change-me') || lower.includes('example')
+    ) ||
+    lower.includes('change-me') ||
+    lower.includes('example')
   )
 }
 
@@ -130,7 +134,11 @@ function loadPolicy(repoRoot: string): Policy | null {
   if (!existsSync(policyPath)) {
     return null
   }
-  return JSON.parse(readFileSync(policyPath, 'utf8')) as Policy
+  const parsed: Policy = JSON.parse(readFileSync(policyPath, 'utf8'))
+  if (!Array.isArray(parsed.env)) {
+    return null
+  }
+  return parsed
 }
 
 export function checkEnvContract(repoRoot: string): EnvContractResult {
@@ -159,9 +167,9 @@ export function checkEnvContract(repoRoot: string): EnvContractResult {
       }
       for (const sub of SOURCE_DIRS) {
         sourceFiles.push(
-          ...listSourceFiles(join(packagesDir, pkgEntry.name, sub)).map((abs) =>
-            abs.replace(`${repoRoot}/`, '')
-          )
+          ...listSourceFiles(join(packagesDir, pkgEntry.name, sub)).map((abs) => {
+            return abs.replace(`${repoRoot}/`, '')
+          })
         )
       }
     }

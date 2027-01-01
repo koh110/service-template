@@ -27,9 +27,9 @@ test('compliant: policy と使用箇所・sample が一致すれば検出なし'
   const root = fixture('compliant', {
     'policy/env.json': policy,
     'packages/api/src/config.ts':
-      "export const DB = process.env.DATABASE_URL\nconst { API_URI } = process.env\n",
-    'packages/client/src/config.ts': "export const env = process.env.APP_ENV\n",
-    'packages/client/src/config.server.ts': "export const uri = process.env.API_URI\n",
+      'export const DB = process.env.DATABASE_URL\nconst { API_URI } = process.env\n',
+    'packages/client/src/config.ts': 'export const env = process.env.APP_ENV\n',
+    'packages/client/src/config.server.ts': 'export const uri = process.env.API_URI\n',
     'packages/api/.env.sample': 'DATABASE_URL=postgresql://user:change-me@localhost/db\n'
   })
   const result = checkEnvContract(root)

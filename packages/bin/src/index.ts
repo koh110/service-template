@@ -129,5 +129,13 @@ async function main() {
     process.exitCode = result.exitCode
     return
   }
+  if (positionals[0] === 'check-layer-directory') {
+    const { checkLayerDirectory, printLayerDirectoryFindings } =
+      await import('./lib/check-layer-directory.ts')
+    const result = checkLayerDirectory(process.cwd())
+    printLayerDirectoryFindings(result)
+    process.exitCode = result.exitCode
+    return
+  }
 }
 main().catch(console.error)

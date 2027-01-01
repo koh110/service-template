@@ -279,3 +279,21 @@ jobs:
         run: npm run test -w bin
       - name: seed structure check
         run: 'npm run static-analysis:seed-structure || echo "::warning::seed structure findings 検出 (warn phase: issue #32 で管理)"'
+  api-contract:
+    name: api contract (warn)
+    runs-on: ubuntu-latest
+    permissions: {}
+    continue-on-error: true
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - name: Use Node.js
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 26.x
+      - name: api contract checker tests
+        run: npm run test -w bin
+      - name: api contract check
+        run: 'npm run static-analysis:api-contract || echo "::warning::api contract findings 検出 (warn phase: issue #34 で管理)"'
